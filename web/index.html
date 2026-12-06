@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwissCiv — Switzerland as a Civilization map, from real data</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<header id="topbar">
+  <div class="brand"><span class="cross">✚</span> SwissCiv</div>
+  <div id="yields"></div>
+  <div class="topbtns">
+    <button id="btn-tour" title="A guided tour of the map">▶ Tour</button>
+    <button id="btn-advisors" title="Advisors">Advisors</button>
+    <button id="btn-explorer" title="Explorer: table and scatter plot of all municipalities">Explorer</button>
+    <button id="btn-civs" title="The 26 cantons as civilizations">Civilizations</button>
+    <button id="btn-help" title="About and data sources">?</button>
+  </div>
+</header>
+
+<aside id="lenses">
+  <div class="panel-title">Lenses</div>
+  <div id="lens-list"></div>
+</aside>
+
+<div id="legend"></div>
+
+<div id="search-wrap">
+  <input id="search" placeholder="Find a municipality, peak, wonder…" autocomplete="off">
+  <div id="search-results"></div>
+</div>
+
+<div id="tooltip"></div>
+
+<aside id="tile-panel" class="hidden"></aside>
+
+<div id="modal" class="hidden">
+  <div id="modal-box">
+    <button id="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="toggles">
+  <label><input type="checkbox" id="tg-cities" checked> Cities</label>
+  <label><input type="checkbox" id="tg-wonders" checked> Wonders</label>
+  <label><input type="checkbox" id="tg-res" checked> Resources</label>
+  <label><input type="checkbox" id="tg-yields"> Yields</label>
+  <label><input type="checkbox" id="tg-rivers" checked> Rivers</label>
+  <label><input type="checkbox" id="tg-rail"> Railways</label>
+  <label><input type="checkbox" id="tg-roads"> Motorways</label>
+  <label><input type="checkbox" id="tg-improv" checked> Improvements</label>
+  <label><input type="checkbox" id="tg-borders" checked> Borders</label>
+</div>
+
+<div id="loading">Surveying the Confederation…</div>
+<script src="app.js"></script>
+</body>
+</html>
