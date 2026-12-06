@@ -35,7 +35,7 @@ cd web && python3 -m http.server 8765    # then open http://127.0.0.1:8765
 
 | | |
 |---|---|
-| Lenses (49) | terrain, civilizations, language, strongest party, SVP/SP/turnout, 11 popular votes, population, foreigners, seniors, youth, degrees, income, millionaires, GDP, jobs, industry, pharma, watches, banking, vacancy, unemployment, tourism, the six yields, Catholic share, power plants, solar, hydropower, rail passengers, elevation, ruggedness, forest, glaciers, farmland, cattle, temperature, precipitation, sunshine, earthquakes, largest quake, avalanche deaths, military sites |
+| Lenses (60) | terrain, civilizations, language, strongest party, SVP/SP/turnout, 11 popular votes, population, foreigners, seniors, youth, degrees, income, millionaires, GDP, jobs, industry, pharma, watches, banking, vacancy, unemployment, tourism, the six yields, Catholic share, power plants, solar, hydropower, rail passengers, elevation, ruggedness, forest, glaciers, farmland, cattle, temperature, precipitation, sunshine, earthquakes, largest quake, avalanche deaths, military sites, cable cars, castles, national heritage |
 | City View | yields, districts with reasons, citizens against the Swiss mix, buildings, wonders, National Council 2023, 11 votes, about 60 statistics |
 | Advisors | Economic, Industry, Science, Culture, Religious, Energy, Trade & Transport, Military, Foreign, Domestic, Disaster, Land & Food |
 | Explorer | any of 66 municipality fields as a scatter plot (log axes, Pearson r) and a sortable table; map any field as a lens; CSV export |

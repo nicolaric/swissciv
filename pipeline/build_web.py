@@ -584,7 +584,7 @@ add_lens("youth", "Youth (0–19)", "People", 100 * H.age_0_19 / np.where(pop >=
 add_lens("degrees", "Degrees (tertiary)", "People", by_muni(M.tertiary_pct_district), "%", "blues", desc="Share of the 25+ population with a tertiary degree, by district (structural survey 2022–2024 pooled).", source="BFS structural survey", icon="🎓")
 add_lens("income", "Income", "Economy", by_muni(M.net_income_per_taxpayer), "CHF", "gold", True, "Mean net income per taxpayer, direct federal tax 2023 (municipality).", "ESTV direct federal tax statistics 2023", icon="💵")
 add_lens("millionaires", "Millionaires", "Economy", by_muni(M.millionaire_share_pct), "%", "gold", desc="Share of taxpayers with net income over 1 M CHF (ESTV 2023).", source="ESTV")
-add_lens("gold", "Gold (GDP)", "Yields", H.gdp_mchf, "M CHF", "gold", True, f"GDP produced on the tile: cantonal GDP {GDP_YEAR} split by full-time-equivalent jobs (STATENT 2024).", "BFS cantonal GDP + STATENT", floor=0.5, icon="💰", zero="skip")
+add_lens("gdp", "Gold (GDP)", "Yields", H.gdp_mchf, "M CHF", "gold", True, f"GDP produced on the tile: cantonal GDP {GDP_YEAR} split by full-time-equivalent jobs (STATENT 2024).", "BFS cantonal GDP + STATENT", floor=0.5, icon="💰", zero="skip")
 add_lens("jobs", "Jobs", "Economy", H.jobs / HEX_KM2, "/km²", "magma", True, "Jobs per km² (STATENT 2024 hectare data).", "BFS STATENT 2024", floor=1, icon="💼", zero="skip")
 add_lens("industry", "Industry share", "Economy", 100 * H.jobs_s2 / np.where(H.jobs >= 50, H.jobs, np.nan), "%", "reds", desc="Share of jobs in the secondary sector (manufacturing, energy, construction).", source="BFS STATENT 2024", icon="🏭")
 add_lens("pharma", "Pharma jobs", "Economy", H.jobs_n21_pharma, "jobs", "purples", True, "Jobs in NOGA 21 (pharmaceuticals) per tile.", "BFS STATENT 2024", floor=1, icon="💊", zero="skip")
@@ -593,11 +593,11 @@ add_lens("finance", "Banking", "Economy", H.jobs_K_finance_insurance, "jobs", "g
 add_lens("vacancy", "Empty homes", "Economy", by_muni(M.vacancy_rate_pct), "%", "reds", desc="Vacant dwellings rate, 1 June 2026 (municipality).", source="BFS Leerwohnungszählung 2026", mx_=4)
 add_lens("unemployment", "Unemployment", "Economy", by_muni(M.unemployment_canton_pct), "%", "reds", desc="Registered unemployment rate 2025, canton average (SECO).", source="SECO via BFS")
 add_lens("tourism", "Tourism (hotel nights)", "Economy", by_muni(M.hotel_overnight_stays / M.area_km2) * np.where(pop > 0, 1, 1), "/km²", "purples", True, "Hotel overnight stays per km² of the municipality, 2025 (published for 186 tourist municipalities).", "BFS HESTA 2025", floor=1, icon="🏨", zero="skip")
-add_lens("food", "Food", "Yields", YIELDS["food"], "", "greens", desc="Food yield: terrain base + farmland/vine bonus (Arealstatistik).", icon="🌾", tile=False)
-add_lens("prod", "Production", "Yields", YIELDS["prod"], "", "reds", desc="Production: terrain + industrial jobs (log scale) + power plants ≥10/≥300 MW.", icon="⚙️", tile=False)
+add_lens("food_y", "Food", "Yields", YIELDS["food"], "", "greens", desc="Food yield: terrain base + farmland/vine bonus (Arealstatistik).", icon="🌾", tile=False)
+add_lens("prod_y", "Production", "Yields", YIELDS["prod"], "", "reds", desc="Production: terrain + industrial jobs (log scale) + power plants ≥10/≥300 MW.", icon="⚙️", tile=False)
 add_lens("science", "Science", "Yields", sci_raw, "pts", "blues", True, "R&D jobs + ¼ education jobs + ⅕ of university students on the tile.", "STATENT 2024, BFS SHIS 2025/26", floor=1, icon="🧪", zero="skip")
 add_lens("culture", "Culture", "Yields", cult_raw, "pts", "purples", True, "3× national (A) + 0.7× regional (B) cultural property objects + arts jobs/60.", "BABS KGS inventory 2026, STATENT", floor=0.5, icon="🎭", zero="skip")
-add_lens("faith", "Faith", "Yields", faith_raw, "pts", "gold", True, "Churches, monasteries and chapels in the cultural property inventory (A objects count 3×).", "BABS KGS inventory 2026", floor=0.5, icon="🙏", zero="skip")
+add_lens("faith_pts", "Faith", "Yields", faith_raw, "pts", "gold", True, "Churches, monasteries and chapels in the cultural property inventory (A objects count 3×).", "BABS KGS inventory 2026", floor=0.5, icon="🙏", zero="skip")
 add_lens("catholic", "Catholic share", "People", by_muni(M.catholic_canton_pct), "%", "purples", desc="Roman Catholic share of the population 15+, by canton (structural survey 2024).", source="BFS")
 add_lens("energy", "Power plants", "Energy", H.power_mw, "MW", "gold", True, "Installed electrical capacity on the tile (all plants ≥1 MW and every non-solar plant), BFE register.", "BFE/SFOE power plant register", floor=0.5, icon="⚡", zero="skip")
 add_lens("solar", "Solar per resident", "Energy", by_muni(M.power_solar_kw / M["pop"] * 1000), "W/res.", "gold", True, "Installed photovoltaic capacity per resident (municipality).", "BFE/SFOE power plant register", floor=10)
@@ -615,6 +615,9 @@ add_lens("sunshine", "Sunshine", "Climate", H.sunshine_h, "h", "gold", desc="Ann
 add_lens("quakes", "Earthquakes", "Disasters", H.quakes_15km, "events", "reds", True, "Earthquakes M≥2 since 1975 within 15 km.", "Swiss Seismological Service (SED)", floor=1, icon="🌋", zero="skip")
 add_lens("maxquake", "Largest quake", "Disasters", H.max_quake_25km, "M", "reds", desc="Largest known earthquake within 25 km (incl. historical ECOS-09, e.g. Basel 1356).", source="SED ECOS-09 + instrumental")
 add_lens("avalanche", "Avalanche deaths", "Disasters", H.avalanche_dead, "dead", "reds", True, "Avalanche fatalities since 1970/71 on the tile.", "SLF avalanche accidents (EnviDat)", floor=1, icon="🏔", zero="skip")
+add_lens("cable", "Cable cars & ski lifts", "Economy", H.cableways, "lines", "blues", desc="Federally licensed cable cars and chairlifts (valley stations) on the tile.", source="BAV cable car register 2025", icon="🚡", zero="skip")
+add_lens("castles", "Castles", "Culture", H.kgs_castles, "objects", "reds", desc="Castles, fortresses and ruins in the cultural property inventory.", source="BABS KGS inventory 2026", icon="🏰", zero="skip")
+add_lens("heritage", "Heritage (national)", "Culture", H.kgs_a, "objects", "purples", desc="Cultural property of national significance (A objects) on the tile.", source="BABS KGS inventory 2026", zero="skip")
 add_lens("military", "Military sites", "Political", H.military_sites, "sites", "reds", desc="Facilities in the Sectoral Plan for Military Infrastructure (air bases, training areas, firing ranges…).", source="VBS Sachplan Militär", zero="skip")
 
 # ---------------------------------------------------------------- national reference values
@@ -1038,7 +1041,7 @@ Mx["name_c"] = np.where(Mx.name.str.endswith(")"), Mx.name, Mx.name + " (" + Mx.
 canton_df = pd.DataFrame(CIVS).set_index("canton")
 ADV = []
 nat_gdp = gl.loc["CH"].gdp_mchf if "CH" in gl.index else canton_df.gdp_mchf.sum()
-ADV.append(dict(id="economic", name="Economic Advisor", icon="💰", color="#f2c94c", lens="gold", lens_name="Gold",
+ADV.append(dict(id="economic", name="Economic Advisor", icon="💰", color="#f2c94c", lens="gdp", lens_name="Gold",
     quote=f"Our treasury: {nat_gdp/1000:,.0f} bn CHF of GDP in {GDP_YEAR}. Basel-Stadt and Zug mint more gold per citizen than anyone.",
     sections=[
         dict(title="GDP per head by civilization", bars=[dict(label=r.name, v=r.gdp_pc, color=r.color, txt=f"{r.gdp_pc:,.0f}") for _, r in canton_df.sort_values("gdp_pc", ascending=False).iterrows() if r.gdp_pc], source=f"BFS cantonal GDP {GDP_YEAR}"),
@@ -1070,7 +1073,7 @@ ADV.append(dict(id="culture", name="Culture Advisor", icon="🎭", color="#c77dd
               dict(title="Cultural property by type", bars=[dict(label=k, v=int(v), txt=f"{v:,}") for k, v in kgs.game_category.value_counts().items()], source="BABS KGS inventory 2026"),
               dict(title="UNESCO World Heritage", table=dict(cols=["Site", "Type", "Year"], rows=[dict(c=[u["name"], u.type, int(u.inscription_year)]) for _, u in unesco.sort_values("inscription_year").iterrows()]), source="UNESCO"),
               dict(title="Hotel overnight stays 2025", table=top_table(Mx.sort_values("hotel_overnight_stays", ascending=False), ["name_c", "hotel_overnight_stays", "hotel_bed_occupancy_pct"], ["Municipality", "Nights", "Bed occ. %"], 15), source="BFS HESTA 2025")]))
-ADV.append(dict(id="faith", name="Religious Advisor", icon="🙏", color="#e8e3c4", lens="faith", lens_name="Faith",
+ADV.append(dict(id="faith", name="Religious Advisor", icon="🙏", color="#e8e3c4", lens="faith_pts", lens_name="Faith",
     quote="A Catholic and a Reformed half, a growing 'none' — and over 2,600 churches, chapels and monasteries in the heritage inventory.",
     sections=[dict(title="Religious affiliation by civilization (15+, 2024)", table=dict(cols=["Canton", "Catholic %", "Reformed %", "Muslim %", "None %"], rows=[dict(c=[c, round(r.catholic_pct, 1), round(r.reformed_pct, 1), round(r.muslim_pct, 1), round(r.none_pct, 1)]) for c, r in rel.sort_values("none_pct", ascending=False).iterrows()]), source="BFS structural survey 2024"),
               dict(title="Most sacred heritage (KGS churches, monasteries, chapels)", table=top_table(kgs[kgs.game_category == "faith"].groupby("bfs_nr").size().rename("n").to_frame().join(Mx[["name_c"]]).sort_values("n", ascending=False), ["name_c", "n"], ["Municipality", "Objects"], 15), source="BABS KGS inventory 2026")]))
@@ -1125,7 +1128,7 @@ def stop(E, N, scale, title, text, lens="terrain", city=None):
     TOUR.append(dict(E=rd(E, 0), N=rd(N, 0), scale=scale, title=title, text=text, lens=lens, city=city))
 stop(2660000, 1185000, None, "SwissCiv", f"{NH:,} tiles, {len(M):,} municipalities, 26 civilizations, {M['pop'].sum()/1e6:.2f} M citizens. Every tile is real data.")
 z = M.loc[261]
-stop(z.E, z.N, 0.02, "Zürich", f"{z.jobs:,.0f} jobs. " + "; ".join(r["highlights"][0] for r in rows if r["bfs_nr"] == 261 and r["highlights"])[:220], "gold", 261)
+stop(z.E, z.N, 0.02, "Zürich", f"{z.jobs:,.0f} jobs. " + "; ".join(r["highlights"][0] for r in rows if r["bfs_nr"] == 261 and r["highlights"])[:220], "gdp", 261)
 b_ = M.loc[2701]
 stop(b_.E, b_.N, 0.02, "Basel: Pharma Campus", next((d_["why"] for d_ in districts_for(2701) if "Pharma" in d_["name"]), ""), "pharma", 2701)
 jura = M[M.name == "La Chaux-de-Fonds"]
