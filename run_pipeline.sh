@@ -18,4 +18,5 @@ run fetch_health.py || echo "hospitals source unavailable (optional)"
 run build_wonders.py
 run make_grid.py
 run build_web.py
+run build_anim.py
 echo "Done. Serve with: cd web && python3 -m http.server 8765"

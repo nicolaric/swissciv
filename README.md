@@ -10,6 +10,21 @@ The 26 cantons are the civilizations. Every one of the 2,110 municipalities is a
 
 Wonders follow written rules, for example the 8 highest summits, the 4 largest glaciers, all 13 UNESCO sites, the tallest dam and the busiest station.
 
+## The living map
+
+The map is animated. A clock in the top bar drives a day/night cycle (1 day = 3 minutes at 1×; speeds ¼× to 12×, pause, or drag the time).
+- **Traffic** follows real networks:
+  - trains and trams on the BAV rail network, with more trains on lines whose stations carry more SBB passengers
+  - boats between neighbouring lake boat stops
+  - gondolas on 650 federally licensed cable cars
+  - planes from Zürich, Geneva and Basel, scaled to 2025 passengers (one plane drawn per six flights)
+- **Timetables:** no trains 01–05, no flights 23–06, boats 07–21, cable cars 08–17:30.
+- **Night:** every inhabited tile glows by its STATPOP population.
+- **Weather:** clouds drift west to east and are thicker where precipitation is higher. Steam rises from the Gösgen and Leibstadt cooling towers.
+- **Water and motion:** lakes shimmer, rivers flow, wonders pulse. Zoom is smooth and panning has momentum.
+
+The terrain and labels are cached in off-screen layers, so only moving things are redrawn each frame; it runs at 60 fps in headless Chromium. A short trailer is in `web/trailer.mp4`, recorded with `tools/trailer.py`. `prefers-reduced-motion` starts the map paused.
+
 ## Run it
 
 ```bash
@@ -27,6 +42,7 @@ cd web && python3 -m http.server 8765    # then open http://127.0.0.1:8765
 
 - `pipeline/fetch_*.py`: one script per source. Each writes `data/processed/<name>.csv|parquet|gpkg` plus a `.meta.json` with publisher, URL, licence and year. The format they follow is in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 - `pipeline/make_grid.py`: the hex grid, pointy-top in LV95 with a 1.5 km circumradius.
+- `pipeline/build_anim.py`: animation data (rail routes with traffic weights, boat links, cable cars, flight rates).
 - `pipeline/build_web.py`: puts every source onto the grid and the municipalities, and writes the Civ conversions, lenses, wonders, advisors and the tour.
 - [docs/sources_status.md](docs/sources_status.md) lists what could not be fetched and why.
 - `tools/shoot.py`: a headless smoke test with Playwright and the system Chromium. It takes screenshots and reports console errors.

@@ -154,14 +154,18 @@ function lensT(L, v) {
 }
 
 // ---------- rendering ----------
-const cv = $('#map'), ctx = cv.getContext('2d');
+const cv = $('#map'), mainCtx = cv.getContext('2d');
+// Static layers are cached: base (terrain, borders) and top (labels, wonders). Only moving things are redrawn each frame.
+const baseCv = document.createElement('canvas'), baseCtx = baseCv.getContext('2d');
+const topCv = document.createElement('canvas'), topCtx = topCv.getContext('2d');
+let ctx = mainCtx;
 function resize() {
   const dpr = window.devicePixelRatio || 1; S.dpr = dpr;
-  S.W = cv.clientWidth; S.H = cv.clientHeight; cv.width = S.W * dpr; cv.height = S.H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+  S.W = cv.clientWidth; S.H = cv.clientHeight;
+  for (const [c, g] of [[cv, mainCtx], [baseCv, baseCtx], [topCv, topCtx]]) { c.width = S.W * dpr; c.height = S.H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  draw();
 }
-let raf = 0;
-function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function draw() { S.dirty = true; }
 
 function terrainColor(i) {
   const H = S.hex.cols; const t = H.t[i];
@@ -182,9 +186,11 @@ function hexFill(i) {
   return ramp(L.palette, t);
 }
 
-function render() {
+function renderStatic() {
   if (!S.hex) return;
+  ctx = baseCtx;
   const H = S.hex.cols, sc = S.cam.scale, R = S.meta.R, rad = R * sc + 0.6;
+  S.rad = rad;
   ctx.fillStyle = '#1a1d1f'; ctx.fillRect(0, 0, S.W, S.H);
   // ocean-ish background pattern
   const vis = [];
@@ -215,11 +221,14 @@ function render() {
   if (S.tg.roads) drawLines(S.lines.roads, '#e0a040', () => Math.max(1, Math.min(3, sc * 700)), 0.85);
   if (S.tg.rail) drawLines(S.lines.rail, '#ddd', () => Math.max(1, Math.min(2.5, sc * 600)), 0.75, [4, 3]);
   if (S.tg.borders) drawBorders(rad);
+  ctx = topCtx; ctx.clearRect(0, 0, S.W, S.H);
   if (S.tg.yields && rad > 16) for (const i of vis) drawYields(i, rad);
   if (S.tg.res && rad > 10 && terrainMode) for (const i of vis) drawResource(i, rad);
   if (S.tg.wonders) drawWonders(rad);
   if (S.tg.cities) drawCities(rad);
-  // hover / selection outline
+  ctx = mainCtx;
+}
+function drawHover(rad) {
   for (const [i, col, w] of [[S.hover, 'rgba(255,255,255,.9)', 2], [S.selected, '#f2d98d', 3]]) {
     if (i < 0) continue; const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 1);
     ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath();
@@ -384,29 +393,33 @@ function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.a
 
 // ---------- interaction ----------
 let drag = null;
-cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, E: S.cam.E, N: S.cam.N, moved: false }; cv.classList.add('dragging'); });
+cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, E: S.cam.E, N: S.cam.N, moved: false, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0 }; S.inertia = null; S.zoomTo = null; cv.classList.add('dragging'); });
 window.addEventListener('mouseup', e => {
   cv.classList.remove('dragging');
   if (drag && !drag.moved && e.target === cv) clickAt(e.clientX, e.clientY);
+  if (drag && drag.moved && performance.now() - drag.lt < 80 && Math.hypot(drag.vx, drag.vy) > 0.05) S.inertia = { vx: drag.vx, vy: drag.vy };
   drag = null;
 });
 cv.addEventListener('mousemove', e => {
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    drag.vx = 0.6 * drag.vx + 0.4 * (e.clientX - drag.lx) / dt; drag.vy = 0.6 * drag.vy + 0.4 * (e.clientY - drag.ly) / dt;
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
     S.cam.E = drag.E - dx / S.cam.scale; S.cam.N = drag.N + dy / S.cam.scale; hideTip(); draw(); return;
   }
   const [E, N] = s2w(e.offsetX, e.offsetY); const i = worldToHex(E, N);
-  if (i !== S.hover) { S.hover = i; draw(); }
+  if (i !== S.hover) S.hover = i;
   showTip(i, e.clientX, e.clientY, E, N);
 });
-cv.addEventListener('mouseleave', () => { S.hover = -1; hideTip(); draw(); });
+cv.addEventListener('mouseleave', () => { S.hover = -1; hideTip(); });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
   const f = Math.exp(-e.deltaY * 0.0015);
-  const [E, N] = s2w(e.offsetX, e.offsetY);
-  S.cam.scale = Math.max(0.0007, Math.min(0.06, S.cam.scale * f));
-  const [E2, N2] = s2w(e.offsetX, e.offsetY); S.cam.E += E - E2; S.cam.N += N - N2; draw();
+  const cur = S.zoomTo ? S.zoomTo.target : S.cam.scale;
+  S.zoomTo = { target: Math.max(0.0007, Math.min(0.06, cur * f)), x: e.offsetX, y: e.offsetY };
+  S.inertia = null;
 }, { passive: false });
 // touch
 let pinch = null;
@@ -460,7 +473,8 @@ function showTip(i, cx, cy) {
 function flyTo(E, N, scale) {
   const c = S.cam, s0 = { ...c }, s1 = { E, N, scale: scale ?? Math.max(c.scale, 0.012) }; const t0 = performance.now();
   const step = t => { const f = Math.min(1, (t - t0) / 700), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
-    c.E = s0.E + (s1.E - s0.E) * e; c.N = s0.N + (s1.N - s0.N) * e; c.scale = Math.exp(Math.log(s0.scale) + (Math.log(s1.scale) - Math.log(s0.scale)) * e); render(); if (f < 1) requestAnimationFrame(step); };
+    c.E = s0.E + (s1.E - s0.E) * e; c.N = s0.N + (s1.N - s0.N) * e; c.scale = Math.exp(Math.log(s0.scale) + (Math.log(s1.scale) - Math.log(s0.scale)) * e); S.dirty = true; if (f < 1) requestAnimationFrame(step); };
+  S.zoomTo = null; S.inertia = null;
   requestAnimationFrame(step);
 }
 
@@ -751,6 +765,7 @@ function openHelp() {
   <h2>Data sources</h2>
   <table class="t"><thead><tr><th>Dataset</th><th>Publisher</th><th>Year</th><th>Unit</th><th>Licence</th></tr></thead><tbody>
   ${S.sources.map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td>${esc(s.year ?? '')}</td><td>${esc(s.unit ?? '')}</td><td class="sub">${esc(s.license ?? '')}</td></tr>`).join('')}</tbody></table>
+  <h2>The living map</h2><p class="sub">Traffic follows real networks: trains on the federal rail network (more trains on lines whose stations carry more SBB passengers), trams in Zürich, Basel, Bern and Geneva, boats between the ${A.data?.boats.length ?? 0} lake links of the public-transport boat stops, gondolas on ${A.data?.cables.length ?? 0} federally licensed cable cars, and planes from Zürich, Geneva and Basel (one drawn per six flights, scaled to 2025 passengers). Clouds drift west to east and are thicker where precipitation is higher; steam rises from the Gösgen and Leibstadt cooling towers; at night inhabited tiles glow by population. ${Object.values(A.data?.notes || {}).join(' ')} Time runs 1 day = ${DAY_SECONDS} s at 1×; vehicle speeds are cinematic, not real time.</p>
   <h2>Caveats</h2><ul>${(S.meta.caveats || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
   <p class="sub">Built ${esc(S.meta.generated)}. Keyboard: Esc closes panels. URL keeps the lens (?lens=…).</p>`);
 }
@@ -762,6 +777,283 @@ function renderTop() {
     ['pop', fmt(n.pop), 'Residents (STATPOP)'], ['jobs', fmt(n.jobs), 'Jobs (STATENT)'], ['gold', n.gdp_mchf ? fmt(n.gdp_mchf * 1e6) + ' CHF' : '—', 'GDP'],
     ['food', fmt(n.food), 'Total Food yield'], ['prod', fmt(n.prod), 'Total Production'], ['sci', fmt(n.sci), 'Total Science'], ['cult', fmt(n.cult), 'Total Culture'], ['faith', fmt(n.faith), 'Total Faith']]
     .map(([k, v, t]) => `<span class="y" title="${t}" style="color:${YCOL[k] || 'inherit'}">${ICON[k]} <b>${v}</b></span>`).join('');
+}
+
+
+// ---------- animation: traffic, water, weather, day & night ----------
+const A = {
+  on: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  hour: new Date().getHours() + new Date().getMinutes() / 60, speed: 1, t: 0, last: 0,
+  vehicles: [], boats: [], cables: [], planes: [], puffs: [], clouds: [], data: null, lit: [],
+};
+const DAY_SECONDS = 180;          // real seconds per simulated day at 1x
+const KMH = 55;                   // world metres per real second per km/h (cinematic, not real time)
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function inHours(h, a, b) { return a <= b ? h >= a && h < b : h >= a || h < b; }
+// 0 at night, 1 at full day; sunrise ~6:30, sunset ~19:30
+function daylight(h) { return Math.min(smooth(5.6, 7.4, h), 1 - smooth(18.6, 20.4, h)); }
+
+function makeSprite(size, stops) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size); return c;
+}
+const GLOW = makeSprite(64, [[0, 'rgba(255,214,140,1)'], [0.25, 'rgba(255,180,90,.55)'], [1, 'rgba(255,150,60,0)']]);
+const PUFF = makeSprite(64, [[0, 'rgba(255,255,255,.95)'], [0.6, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']]);
+const SHADOW = makeSprite(64, [[0, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]);
+
+function polyPrep(p) { // flat [x,y,...] -> cumulative lengths
+  const n = p.length / 2, cum = new Float64Array(n);
+  for (let k = 1; k < n; k++) cum[k] = cum[k - 1] + Math.hypot(p[2 * k] - p[2 * k - 2], p[2 * k + 1] - p[2 * k - 1]);
+  return cum;
+}
+function polyAt(p, cum, s) { // point and unit tangent at distance s
+  let lo = 0, hi = cum.length - 1; s = Math.max(0, Math.min(cum[hi], s));
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+  const seg = cum[hi] - cum[lo] || 1, f = (s - cum[lo]) / seg;
+  const x0 = p[2 * lo], y0 = p[2 * lo + 1], x1 = p[2 * hi], y1 = p[2 * hi + 1];
+  return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, (x1 - x0) / seg, (y1 - y0) / seg];
+}
+const SPEED = { train: 110, narrow: 55, tram: 22 };
+const VCOL = { train: '#e2231a', narrow: '#b5121b', tram: '#2f7fd6' };
+
+function initAnim(d) {
+  A.data = d; if (!d) return;
+  for (const r of d.routes) {
+    r.cum = polyPrep(r.p); r.L = r.cum[r.cum.length - 1];
+    r.bb = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < r.p.length; k += 2) { r.bb[0] = Math.min(r.bb[0], r.p[k]); r.bb[1] = Math.min(r.bb[1], r.p[k + 1]); r.bb[2] = Math.max(r.bb[2], r.p[k]); r.bb[3] = Math.max(r.bb[3], r.p[k + 1]); }
+    for (let k = 0; k < r.n; k++) A.vehicles.push({ r, s: r.L * (k + Math.random() * 0.8) / r.n, dir: k % 2 ? 1 : -1, v: SPEED[r.k] * (0.85 + Math.random() * 0.3) });
+  }
+  A.boats = d.boats.map(b => ({ p: b, f: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, L: Math.hypot(b[2] - b[0], b[3] - b[1]) }));
+  A.cables = d.cables.map(c => ({ ...c, f: Math.random(), dir: 1, L: Math.hypot(c.p[2] - c.p[0], c.p[3] - c.p[1]) }));
+  for (const a of d.airports) a.acc = Math.random();
+  // clouds: random positions, density follows the precipitation lens
+  for (let k = 0; k < 34; k++) A.clouds.push(newCloud(2440000 + Math.random() * 420000));
+  // night lights: inhabited tiles
+  const H = S.hex.cols; for (let i = 0; i < S.N; i++) if (H.pop[i] >= 120) A.lit.push(i);
+}
+function newCloud(E) {
+  const blobs = []; const n = 4 + Math.floor(Math.random() * 5), size = 5000 + Math.random() * 11000;
+  for (let k = 0; k < n; k++) blobs.push([(Math.random() - 0.5) * size * 1.6, (Math.random() - 0.5) * size * 0.6, size * (0.45 + Math.random() * 0.5)]);
+  return { E, N: 1060000 + Math.random() * 250000, blobs, v: 0.7 + Math.random() * 0.6 };
+}
+
+function stepAnim(dt) { // dt in seconds (real)
+  if (!A.on || !A.data) return;
+  const sp = A.speed; if (!sp) return;
+  A.t += dt * sp;
+  A.hour = (A.hour + dt * sp * 24 / DAY_SECONDS) % 24;
+  const sc = S.cam.scale, damp = Math.max(0.3, Math.min(1, Math.sqrt(0.006 / sc)));
+  for (const v of A.vehicles) {
+    v.s += v.dir * v.v * KMH * damp * dt * sp;
+    if (v.s > v.r.L) { v.s = v.r.L; v.dir = -1; } else if (v.s < 0) { v.s = 0; v.dir = 1; }
+  }
+  for (const b of A.boats) { b.f += b.dir * 25 * KMH * damp * dt * sp / Math.max(b.L, 1); if (b.f > 1) { b.f = 1; b.dir = -1; } else if (b.f < 0) { b.f = 0; b.dir = 1; } }
+  for (const c of A.cables) { c.f += c.dir * dt * sp / 9; if (c.f > 1) { c.f = 1; c.dir = -1; } else if (c.f < 0) { c.f = 0; c.dir = 1; } }
+  // flights: one plane drawn per 6 movements; departures and arrivals
+  for (const a of A.data.airports) {
+    if (inHours(A.hour, 23, 6)) continue;
+    a.acc += a.per_h * 2 / 6 * dt * sp * 24 / DAY_SECONDS;
+    while (a.acc >= 1) {
+      a.acc -= 1; const hd = Math.random() * Math.PI * 2, arr = Math.random() < 0.5;
+      A.planes.push({ a, hd, arr, d: arr ? 70000 : 0 });
+    }
+  }
+  for (const pl of A.planes) pl.d += (pl.arr ? -1 : 1) * 260 * KMH * dt * sp;
+  A.planes = A.planes.filter(pl => pl.d >= 0 && pl.d <= 70000);
+  // steam from cooling towers
+  for (const st of A.data.steam) { st.acc = (st.acc || 0) + dt * sp * 6; while (st.acc >= 1) { st.acc -= 1; A.puffs.push({ E: st.E + (Math.random() - 0.5) * 120, N: st.N, age: 0 }); } }
+  for (const pf of A.puffs) { pf.age += dt * sp; pf.E += 160 * dt * sp; pf.N += 120 * dt * sp; }
+  A.puffs = A.puffs.filter(pf => pf.age < 5);
+  for (const c of A.clouds) { c.E += c.v * 900 * dt * sp; if (c.E > 2880000) Object.assign(c, newCloud(2430000)); }
+}
+
+function visibleBB(pad = 60) { const [e0, n1] = s2w(-pad, -pad), [e1, n0] = s2w(S.W + pad, S.H + pad); return [e0, n0, e1, n1]; }
+function drawAnim() {
+  const g = mainCtx, rad = S.rad || 5, sc = S.cam.scale, terrain = S.lens === 'terrain', h = A.hour;
+  const day = daylight(h), night = 1 - day;
+  const [e0, n0, e1, n1] = visibleBB();
+  const onScreen = (E, N) => E > e0 && E < e1 && N > n0 && N < n1;
+  // water shimmer & sun glints
+  if (terrain && rad > 4) {
+    const H = S.hex.cols;
+    g.lineWidth = 1;
+    for (const i of S.vis || []) {
+      if (H.t[i] !== 4) continue;
+      const [x, y] = w2s(S.cx[i], S.cy[i]), ph = A.t * 1.6 + S.cx[i] * 0.0007 + S.cy[i] * 0.0011;
+      g.strokeStyle = `rgba(220,240,255,${0.10 + 0.12 * day})`;
+      for (let k = -1; k <= 1; k += 2) {
+        const yy = y + k * rad * 0.28 + Math.sin(ph) * rad * 0.06, xx = x + Math.cos(ph * 0.7 + k) * rad * 0.15;
+        g.beginPath(); g.moveTo(xx - rad * 0.3, yy); g.quadraticCurveTo(xx - rad * 0.15, yy - rad * 0.08, xx, yy); g.quadraticCurveTo(xx + rad * 0.15, yy + rad * 0.08, xx + rad * 0.3, yy); g.stroke();
+      }
+      const tw = Math.sin(A.t * 3 + i * 7.13);
+      if (day > 0.3 && tw > 0.93) { g.fillStyle = `rgba(255,255,255,${(tw - 0.93) * 12 * day})`; g.beginPath(); g.arc(x + Math.sin(i) * rad * 0.4, y + Math.cos(i * 1.7) * rad * 0.35, Math.max(1, rad * 0.05), 0, 7); g.fill(); }
+    }
+  }
+  // flowing rivers
+  if (terrain && S.tg.rivers && S.lines.rivers) {
+    g.save(); g.strokeStyle = 'rgba(225,242,255,.55)'; g.lineCap = 'round';
+    const dash = Math.max(3, Math.min(10, sc * 900)); g.setLineDash([dash, dash * 3.5]); g.lineDashOffset = -A.t * 18;
+    const minW = sc < 0.004 ? 3 : sc < 0.008 ? 2 : 1;
+    for (const ln of S.lines.rivers) {
+      if ((ln.w || 1) < minW) continue; const b = ln.b; if (b[2] < e0 || b[0] > e1 || b[3] < n0 || b[1] > n1) continue;
+      g.lineWidth = Math.max(0.6, (ln.w || 1) * Math.max(0.5, Math.min(2.2, sc * 180)) * 0.45);
+      g.beginPath(); const p = ln.p; for (let k = 0; k < p.length; k += 2) { const [x, y] = w2s(p[k], p[k + 1]); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    }
+    g.restore();
+  }
+  // wonder halos
+  if (S.tg.wonders) {
+    const minRank = rad > 14 ? 999 : rad > 7 ? 30 : 14, s = Math.max(14, Math.min(26, rad * 0.9));
+    for (const w of S.wonders) {
+      if (w.rank > minRank || !onScreen(w.E, w.N)) continue; const [x, y] = w2s(w.E, w.N);
+      const pulse = (Math.sin(A.t * 2.2 + w.rank) + 1) / 2;
+      g.strokeStyle = `rgba(242,217,141,${0.15 + 0.35 * pulse})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, s * (0.75 + 0.25 * pulse), 0, 7); g.stroke();
+    }
+  }
+  if (A.data && S.tg.traffic) {
+    // cable cars (08:00-17:30)
+    if (rad > 9 && inHours(h, 8, 17.5)) {
+      for (const c of A.cables) {
+        const [x0, y0] = w2s(c.p[0], c.p[1]), [x1, y1] = w2s(c.p[2], c.p[3]);
+        if (Math.max(x0, x1) < -20 || Math.min(x0, x1) > S.W + 20 || Math.max(y0, y1) < -20 || Math.min(y0, y1) > S.H + 20) continue;
+        g.strokeStyle = c.f ? 'rgba(60,60,60,.7)' : 'rgba(40,40,40,.55)'; g.lineWidth = c.f ? 2 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        const cs = Math.max(2, Math.min(5, rad * 0.12));
+        for (const f of c.f ? [c.f] : [c.f, 1 - c.f]) { const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f; g.fillStyle = '#d52b1e'; g.fillRect(x - cs / 2, y - cs / 2 + (c.f ? 0 : cs * 0.6), cs, cs); }
+      }
+    }
+    // trains & trams (no service 01:00-05:00)
+    const trainsOn = !inHours(h, 1, 5);
+    if (trainsOn) {
+      const len = Math.max(3, Math.min(16, rad * 0.55)), wid = Math.max(1.6, Math.min(4.5, rad * 0.13));
+      g.lineCap = 'round';
+      for (const v of A.vehicles) {
+        const r = v.r; if (r.bb[2] < e0 || r.bb[0] > e1 || r.bb[3] < n0 || r.bb[1] > n1) continue;
+        if (r.k === 'tram' && rad < 6) continue;
+        const [E, N, tx, ty] = polyAt(r.p, r.cum, v.s); if (!onScreen(E, N)) continue;
+        const [x, y] = w2s(E, N), lw = (r.k === 'tram' ? 0.5 : 1) * len / sc;
+        const [xb, yb] = w2s(E - v.dir * tx * lw, N - v.dir * ty * lw);
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = wid + 1.5; g.beginPath(); g.moveTo(xb, yb); g.lineTo(x, y); g.stroke();
+        g.strokeStyle = VCOL[r.k]; g.lineWidth = wid; g.beginPath(); g.moveTo(xb, yb); g.lineTo(x, y); g.stroke();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, wid * 0.42, 0, 7); g.fill();
+        if (night > 0.3) { g.globalAlpha = night * 0.8; g.drawImage(GLOW, x - wid * 3, y - wid * 3, wid * 6, wid * 6); g.globalAlpha = 1; }
+      }
+    }
+    // boats (07:00-21:00)
+    if (inHours(h, 7, 21) && rad > 6) {
+      const bs = Math.max(2.5, Math.min(7, rad * 0.2));
+      for (const b of A.boats) {
+        const E = b.p[0] + (b.p[2] - b.p[0]) * b.f, N = b.p[1] + (b.p[3] - b.p[1]) * b.f; if (!onScreen(E, N)) continue;
+        const [x, y] = w2s(E, N), ang = Math.atan2(-(b.p[3] - b.p[1]) * b.dir, (b.p[2] - b.p[0]) * b.dir);
+        g.save(); g.translate(x, y); g.rotate(ang);
+        g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-bs * 1.2, -bs * 0.6); g.lineTo(-bs * 3.2, -bs * 1.2); g.moveTo(-bs * 1.2, bs * 0.6); g.lineTo(-bs * 3.2, bs * 1.2); g.stroke();
+        g.fillStyle = '#f5f1e6'; g.beginPath(); g.moveTo(bs * 1.4, 0); g.lineTo(-bs, -bs * 0.6); g.lineTo(-bs, bs * 0.6); g.closePath(); g.fill();
+        g.restore();
+      }
+    }
+  }
+  // steam plumes
+  if (terrain && A.data) for (const pf of A.puffs) {
+    if (!onScreen(pf.E, pf.N)) continue; const [x, y] = w2s(pf.E, pf.N);
+    const r = Math.max(3, (180 + pf.age * 420) * sc), a = 0.55 * (1 - pf.age / 5);
+    g.globalAlpha = a; g.drawImage(PUFF, x - r, y - r - pf.age * 4, r * 2, r * 2); g.globalAlpha = 1;
+  }
+  // clouds with shadows, thicker where it rains more
+  if (terrain && S.tg.weather && rad < 22) {
+    const fade = 1 - smooth(12, 22, rad), H = S.hex.cols;
+    for (const c of A.clouds) {
+      const i = worldToHex(c.E, c.N); const pr = i >= 0 ? H.precip_mm?.[i] ?? 1100 : 900;
+      const dens = Math.max(0.12, Math.min(0.55, 0.1 + (pr - 700) / 2400)) * fade;
+      for (const [dx, dy, r] of c.blobs) {
+        const E = c.E + dx, N = c.N + dy; if (!onScreen(E, N) && !onScreen(E + r, N + r)) continue;
+        const [x, y] = w2s(E, N), rr = r * sc;
+        g.globalAlpha = dens * 0.5 * (0.4 + 0.6 * day); g.drawImage(SHADOW, x - rr + rr * 0.35, y - rr + rr * 0.5, rr * 2, rr * 2);
+      }
+      for (const [dx, dy, r] of c.blobs) {
+        const E = c.E + dx, N = c.N + dy; if (!onScreen(E, N) && !onScreen(E + r, N + r)) continue;
+        const [x, y] = w2s(E, N), rr = r * sc;
+        g.globalAlpha = dens * (0.35 + 0.65 * day); g.drawImage(PUFF, x - rr, y - rr, rr * 2, rr * 2);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  // night: darken, dusk/dawn tint, then city lights
+  if (terrain && S.tg.daynight) {
+    if (night > 0.01) { g.fillStyle = `rgba(6,12,34,${0.62 * night})`; g.fillRect(0, 0, S.W, S.H); }
+    const twi = Math.max(0, 1 - Math.abs(day - 0.45) / 0.45) * (day < 1 ? 1 : 0);
+    if (twi > 0.02) { g.fillStyle = `rgba(255,120,40,${0.13 * twi})`; g.fillRect(0, 0, S.W, S.H); }
+    if (night > 0.05) {
+      const H = S.hex.cols; g.globalCompositeOperation = 'lighter';
+      for (const i of A.lit) {
+        const E = S.cx[i], N = S.cy[i]; if (!onScreen(E, N)) continue;
+        const [x, y] = w2s(E, N), lp = Math.log10(H.pop[i]);
+        const r = Math.max(3, rad * (0.35 + 0.3 * lp)), fl = 0.92 + 0.08 * Math.sin(A.t * 5 + i);
+        g.globalAlpha = Math.min(1, night * (lp - 1.8) * 0.45) * fl; g.drawImage(GLOW, x - r, y - r, r * 2, r * 2);
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+  }
+  // planes above the weather
+  if (A.data && S.tg.traffic) for (const pl of A.planes) {
+    const E = pl.a.E + Math.cos(pl.hd) * pl.d, N = pl.a.N + Math.sin(pl.hd) * pl.d; if (!onScreen(E, N)) continue;
+    const [x, y] = w2s(E, N), alt = Math.min(1, pl.d / 25000), s = Math.max(7, Math.min(20, 7 + alt * 8 + rad * 0.15));
+    const fadeA = Math.min(1, (70000 - pl.d) / 15000);
+    g.save(); g.globalAlpha = fadeA * 0.35; g.translate(x + alt * 14, y + alt * 18); g.rotate(-pl.hd + (pl.arr ? Math.PI : 0) + Math.PI / 4);
+    g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('✈', 0, 0); g.restore();
+    g.save(); g.globalAlpha = fadeA; g.translate(x, y); g.rotate(-pl.hd + (pl.arr ? Math.PI : 0) + Math.PI / 4);
+    g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('✈', 0, 0); g.restore();
+    if (night > 0.3 && Math.sin(A.t * 9 + pl.hd * 10) > 0.6) { g.fillStyle = '#ff4040'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+  }
+}
+
+function drawSelPulse() {
+  if (!S.selMuni) return; const m = S.muniBy.get(S.selMuni); if (!m) return;
+  const [x, y] = w2s(m.E, m.N), p = (Math.sin(A.t * 3 + performance.now() / 400) + 1) / 2;
+  mainCtx.strokeStyle = `rgba(242,217,141,${0.4 + 0.5 * p})`; mainCtx.lineWidth = 2;
+  mainCtx.beginPath(); mainCtx.arc(x, y, 10 + 6 * p, 0, 7); mainCtx.stroke();
+}
+
+function frame(now) {
+  const dt = Math.min(0.1, (now - (A.last || now)) / 1000); A.last = now;
+  // smooth zoom towards the wheel target, keeping the point under the cursor fixed
+  if (S.zoomTo) {
+    const z = S.zoomTo, [E, N] = s2w(z.x, z.y);
+    const ls = Math.log(S.cam.scale), lt = Math.log(z.target), nl = ls + (lt - ls) * Math.min(1, dt * 14);
+    S.cam.scale = Math.exp(nl); const [E2, N2] = s2w(z.x, z.y); S.cam.E += E - E2; S.cam.N += N - N2;
+    if (Math.abs(lt - nl) < 0.002) S.zoomTo = null; S.dirty = true;
+  }
+  if (S.inertia) {
+    const k = S.inertia, ms = dt * 1000; S.cam.E -= k.vx * ms / S.cam.scale; S.cam.N += k.vy * ms / S.cam.scale;
+    const decay = Math.pow(0.9, ms / 16); k.vx *= decay; k.vy *= decay; S.dirty = true;
+    if (Math.hypot(k.vx, k.vy) < 0.01) S.inertia = null;
+  }
+  if (S.hex) {
+    if (A.on) stepAnim(dt);
+    if (S.dirty) { S.dirty = false; renderStatic(); }
+    mainCtx.clearRect(0, 0, S.W, S.H);
+    mainCtx.drawImage(baseCv, 0, 0, S.W, S.H);
+    drawAnim();
+    mainCtx.drawImage(topCv, 0, 0, S.W, S.H);
+    ctx = mainCtx; drawHover(S.rad || 5); drawSelPulse();
+    updateClock();
+  }
+  requestAnimationFrame(frame);
+}
+let clockShown = '';
+function updateClock() {
+  const h = Math.floor(A.hour), m = Math.floor((A.hour - h) * 60), txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  if (txt === clockShown) return; clockShown = txt;
+  const d = daylight(A.hour);
+  $('#ck-time').textContent = (d > 0.5 ? '☀️ ' : d > 0.02 ? '🌅 ' : '🌙 ') + txt;
+  const sl = $('#ck-slider'); if (document.activeElement !== sl) sl.value = A.hour.toFixed(2);
+}
+function buildClock() {
+  $('#ck-play').textContent = A.on ? '⏸' : '▶';
+  $('#ck-play').onclick = () => { A.on = !A.on; $('#ck-play').textContent = A.on ? '⏸' : '▶'; };
+  $('#ck-slider').oninput = e => { A.hour = +e.target.value; clockShown = ''; };
+  $('#ck-speed').onchange = e => { A.speed = +e.target.value; };
 }
 
 // ---------- guided tour ----------
@@ -787,6 +1079,7 @@ function startTour() {
 async function boot() {
   try { await load(); } catch (e) { $('#loading').textContent = 'Failed to load data: ' + e.message; throw e; }
   buildLensUI(); buildSearch(); renderTop();
+  initAnim(await getJSON('anim.json').catch(() => null)); buildClock();
   for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; draw(); }; }
   $('#btn-advisors').onclick = () => openAdvisors();
   $('#btn-explorer').onclick = () => openExplorer();
@@ -800,6 +1093,7 @@ async function boot() {
   const p = new URLSearchParams(location.search);
   setLens(S.allLenses.some(L => L.key === p.get('lens')) ? p.get('lens') : 'terrain');
   resize();
+  requestAnimationFrame(frame);
   $('#loading').remove();
   if (p.get('city')) openCity(+p.get('city'));
 }
