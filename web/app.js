@@ -394,11 +394,13 @@ function drawResource(i, rad) {
   ctx.fillText(RES[r].ico, cx, cy + 1);
 }
 function drawWonders(rad) {
+  S.wonderPts = [];
   const minRank = rad > 14 ? 999 : rad > 7 ? 30 : 14;
   for (const w of S.wonders) {
     if (w.rank > minRank) continue;
     const [x, y] = w2s(w.E, w.N); if (x < -30 || y < -30 || x > S.W + 30 || y > S.H + 30) continue;
     const s = Math.max(9, Math.min(17, rad * 0.5));
+    S.wonderPts.push([w, x, y, s + 2]);
     ctx.save(); ctx.translate(x, y);
     ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(1.5, 2, s + 2, 0, 7); ctx.fill();
     const ring = ctx.createLinearGradient(0, -s, 0, s); ring.addColorStop(0, '#f6e3a4'); ring.addColorStop(1, '#a37b2c');
@@ -508,6 +510,7 @@ cv.addEventListener('mousemove', e => {
     S.cam.E = drag.E - dx / S.cam.scale; S.cam.N = drag.N + dy / S.cam.scale; hideTip(); draw(); return;
   }
   const [E, N] = s2w(e.offsetX, e.offsetY); const i = worldToHex(E, N);
+  cv.style.cursor = nearestThing(e.offsetX, e.offsetY) ? 'pointer' : '';
   if (i !== S.hover) S.hover = i;
   showTip(i, e.clientX, e.clientY, E, N);
 });
@@ -534,8 +537,9 @@ cv.addEventListener('touchend', e => { if (drag && !drag.moved) clickAt(drag.x, 
 
 function nearestThing(x, y) {
   // cities / wonders under cursor take precedence
-  for (const w of S.wonders) { const [wx, wy] = w2s(w.E, w.N); if (Math.hypot(wx - x, wy - y) < 13) return { wonder: w }; }
-  for (const b of S.cityBoxes || []) if (x >= b[0] && x <= b[2] && y >= b[1] - 6 && y <= b[3] + 4) return { city: b[4] };
+  // banners first (they sit on top), then wonder medallions that are actually drawn, then city markers
+  for (const b of S.cityBoxes || []) if (x >= b[0] - 2 && x <= b[2] + 2 && y >= b[1] - 2 && y <= b[3] + 8) return { city: b[4] };
+  for (const [w, wx, wy, r] of S.wonderPts || []) if (Math.hypot(wx - x, wy - y) < r + 3) return { wonder: w };
   for (const b of S.cityBoxes || []) if (Math.hypot(b[5] - x, b[6] - y) < 8) return { city: b[4] };
   return null;
 }
