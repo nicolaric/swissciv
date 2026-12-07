@@ -657,6 +657,9 @@ function clickAt(x, y) {
   if (near?.wonder) { openWonder(near.wonder); return; }
   if (near?.city) { openCity(near.city.bfs_nr); return; }
   const [E, N] = s2w(x, y); const i = worldToHex(E, N);
+  // a click inside a municipality opens its city view; hex details stay in the hover tooltip
+  const m = i >= 0 ? S.hex.cols.muni[i] : null;
+  if (m && S.muniBy.has(m)) { S.selected = -1; $('#tile-panel').classList.add('hidden'); openCity(m); return; }
   S.selected = i; draw();
   if (i >= 0) showTilePanel(i);
 }
