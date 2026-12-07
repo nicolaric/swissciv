@@ -606,7 +606,9 @@ cv.addEventListener('mousemove', e => {
 cv.addEventListener('mouseleave', () => { S.hover = -1; hideTip(); });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
-  const f = Math.exp(-e.deltaY * 0.0015);
+  // Firefox reports wheel steps in lines (deltaMode 1) or pages (2), Chromium in pixels
+  const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1);
+  const f = Math.exp(-Math.max(-300, Math.min(300, dy)) * (e.ctrlKey ? 0.006 : 0.0015));
   const cur = S.zoomTo ? S.zoomTo.target : S.cam.scale;
   S.zoomTo = { target: Math.max(0.0007, Math.min(0.06, cur * f)), x: e.offsetX, y: e.offsetY };
   S.inertia = null;
@@ -762,6 +764,10 @@ function buildSearch() {
 function modal(html) { $('#modal-content').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modal-box').scrollTop = 0; }
 $('#modal-close').onclick = () => $('#modal').classList.add('hidden');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
+window.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  if (e.key === '+' || e.key === '=' || e.key === '-') { const cur = S.zoomTo ? S.zoomTo.target : S.cam.scale; S.zoomTo = { target: Math.max(0.0007, Math.min(0.06, cur * (e.key === '-' ? 1 / 1.5 : 1.5))), x: S.W / 2, y: S.H / 2 }; S.inertia = null; }
+});
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').classList.contains('hidden')) $('#modal').classList.add('hidden'); else if (!$('#city-dock').classList.contains('hidden')) closeCity(); $('#tile-panel').classList.add('hidden'); } });
 function srcLink(id) { const s = S.sources.find(x => x.id === id); return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher || s.title)}</a>` : esc(id); }
 function bars(rows, opts = {}) { // rows: [{label, v, nat, color, txt}]
