@@ -173,16 +173,100 @@ function lensT(L, v) {
 // ---------- rendering ----------
 const cv = $('#map'), mainCtx = cv.getContext('2d');
 // Static layers are cached: base (terrain, borders) and top (labels, wonders). Only moving things are redrawn each frame.
-const baseCv = document.createElement('canvas'), baseCtx = baseCv.getContext('2d');
-const topCv = document.createElement('canvas'), topCtx = topCv.getContext('2d');
+const topCv = $('#map-top'), topCtx = topCv.getContext('2d');
 let ctx = mainCtx;
 function resize() {
   const dpr = window.devicePixelRatio || 1; S.dpr = dpr;
   S.W = cv.clientWidth; S.H = cv.clientHeight;
-  for (const [c, g] of [[cv, mainCtx], [baseCv, baseCtx], [topCv, topCtx]]) { c.width = S.W * dpr; c.height = S.H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  draw();
+  for (const [c, g] of [[cv, mainCtx], [topCv, topCtx]]) { c.width = S.W * dpr; c.height = S.H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  if (S.tileDpr !== dpr) { for (const t of [...tiles.values()]) dropTile(t); S.tileDpr = dpr; }
+  S.forceTop = true; draw();
 }
-function draw() { S.dirty = true; }
+function draw() { S.dirty = true; }            // labels/overlays need a refresh
+function invalidate() { S.gen = (S.gen || 0) + 1; S.genSync = true; S.dirty = true; S.forceTop = true; } // map content changed
+
+// ---------- tiles: world content is rendered once per zoom level into 512px tiles and reused while panning/zooming
+const TILE = 256, tiles = new Map(), LV0 = 0.001;
+const levelOf = sc => Math.max(0, Math.min(30, Math.ceil(Math.log(sc / LV0) / Math.LN2 * 2 - 1e-6)));
+const levelScale = L => LV0 * Math.pow(2, L / 2);
+function tileRange(L) {
+  const sL = levelScale(L), [e0, n1] = s2w(0, 0), [e1, n0] = s2w(S.W, S.H);
+  return [Math.floor(e0 * sL / TILE), Math.floor(-n1 * sL / TILE), Math.floor(e1 * sL / TILE), Math.floor(-n0 * sL / TILE)];
+}
+const EORG = 2600000, NORG = 1200000, BLEED = 2;
+const tileRoot = $('#tiles'), levels = new Map();
+function levelDiv(L) {
+  let d = levels.get(L);
+  if (!d) {
+    const sL = levelScale(L);
+    d = { el: document.createElement('div'), L, ox: Math.round(EORG * sL / TILE) * TILE, oy: Math.round(-NORG * sL / TILE) * TILE, shown: null };
+    d.el.className = 'lvl'; tileRoot.appendChild(d.el); levels.set(L, d);
+  }
+  return d;
+}
+function renderTile(t) {
+  const sL = levelScale(t.L), css = TILE + 2 * BLEED, px = Math.round(css * S.dpr);
+  if (!t.cv) {
+    const d = levelDiv(t.L), c = document.createElement('canvas'); c.width = c.height = px;
+    c.style.cssText = `left:${t.tx * TILE - d.ox - BLEED}px;top:${t.ty * TILE - d.oy - BLEED}px;width:${css}px;height:${css}px`;
+    t.cv = c; d.el.appendChild(c);
+  }
+  const g = t.cv.getContext('2d', { alpha: false }); g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  const save = [S.cam, S.W, S.H, S.vis, S.rad];
+  S.cam = { E: (t.tx + 0.5) * TILE / sL, N: -(t.ty + 0.5) * TILE / sL, scale: sL }; S.W = S.H = css;
+  ctx = g; g.fillStyle = SEA; g.fillRect(0, 0, css, css);
+  try { renderBase(); } finally { [S.cam, S.W, S.H, S.vis, S.rad] = save; ctx = mainCtx; }
+  t.gen = S.gen;
+}
+function dropTile(t) { if (t.cv) t.cv.remove(); t.cv = null; tiles.delete(t.key); }
+// render missing tiles (time-budgeted) and position the level layers with CSS transforms; no per-frame pixel work
+function drawTiles(now) {
+  const c = S.cam;
+  // while moving keep the current level (scaled by CSS) unless it drifts too far; sharpen once the camera rests
+  const ideal = levelOf(c.scale), moving = S.zoomTo || S.inertia || now - (S.lastMove || 0) < 160;
+  let L = S.curL ?? ideal;
+  if (!moving) L = ideal; else { const k = c.scale / levelScale(L); if (k > 1.7 || k < 0.4) L = levelOf(S.zoomTo ? Math.min(S.zoomTo.target, c.scale * 2) : c.scale); }
+  if (S.genSync) L = ideal;
+  S.curL = L;
+  const [x0, y0, x1, y1] = tileRange(L), cxT = (x0 + x1) / 2, cyT = (y0 + y1) / 2;
+  const need = [], shown = [];
+  for (let ty = y0 - 1; ty <= y1 + 1; ty++) for (let tx = x0 - 1; tx <= x1 + 1; tx++) {
+    const key = L + '/' + tx + '/' + ty; let t = tiles.get(key);
+    const inView = tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1;
+    if (!t) { t = { L, tx, ty, key }; tiles.set(key, t); }
+    t.used = now;
+    if (!t.cv || t.gen !== S.gen) need.push([(inView ? 0 : 1000) + Math.hypot(tx - cxT, ty - cyT) + (t.cv ? 0.5 : 0), t, inView]);
+    if (inView) shown.push(t);
+  }
+  need.sort((a, b) => a[0] - b[0]);
+  const t0 = performance.now(), sync = S.genSync, idle = now - (S.lastMove || 0) > 400 && !S.zoomTo;
+  for (const [, t, inView] of need) {
+    const el = performance.now() - t0;
+    if (!inView && !idle) break;                       // prefetch neighbours only while the camera rests
+    if (sync ? (!inView && el > 0) : el > (moving ? 0 : 8)) break; // one tile per frame while moving, more at rest, all visible ones after a content change
+    if (moving && !sync && (S.fno = (S.fno || 0) + 1) % 2) break;
+    renderTile(t);
+  }
+  S.genSync = false;
+  const complete = shown.every(t => t.cv);
+  // place each level: level pixel P maps to screen P*k + offset
+  for (const d of levels.values()) {
+    const vis = d.L === L || (!complete && Math.abs(d.L - L) <= 4);
+    if (vis !== d.shown) { d.el.style.display = vis ? '' : 'none'; d.shown = vis; }
+    if (!vis) continue;
+    const sL = levelScale(d.L), k = c.scale / sL;
+    const ox = S.W / 2 + (d.ox / sL - c.E) * c.scale, oy = S.H / 2 + (c.N + d.oy / sL) * c.scale;
+    const tf = `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) scale(${k.toFixed(5)})`;
+    if (tf !== d.tf) { d.el.style.transform = tf; d.tf = tf; }
+    const z = String(100 - Math.abs(d.L - L) * 2 - (d.L > L ? 1 : 0)); if (d.el.style.zIndex !== z) d.el.style.zIndex = z;
+  }
+  // evict least recently used tiles beyond a memory budget (~160 MB of pixels)
+  const cap = Math.max(30, Math.min(140, Math.floor(160e6 / (4 * Math.pow((TILE + 4) * S.dpr, 2)))));
+  if (tiles.size > cap) {
+    const arr = [...tiles.values()].filter(t => t.used !== now).sort((a, b) => a.used - b.used);
+    for (let k = 0; k < tiles.size - cap && k < arr.length; k++) dropTile(arr[k]);
+  }
+}
 
 const TCOL = ['#7f9c4c', '#bba968', '#a49d82', '#e8edef', '#3b7aae', '#d4e8f2', '#9b907d'];
 function hhash(i) { const H = S.hex.cols; let h = (H.q[i] * 73856093) ^ (H.r[i] * 19349663); h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; }
@@ -209,20 +293,19 @@ function hexFill(i) {
 function hexPathAt(x, y, rad) { const c = corners(x, y, rad); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.lineTo(c[0][0], c[0][1]); }
 function townLevel(pop) { return pop >= 200000 ? 6 : pop >= 80000 ? 5 : pop >= 30000 ? 4 : pop >= 12000 ? 3 : pop >= 5000 ? 2 : pop >= 1500 ? 1 : 0; }
 
-function renderStatic() {
-  if (!S.hex) return;
-  ctx = baseCtx;
+// hexes whose centre lies within the current view plus a margin of m hex radii (back-to-front order)
+function visHexes(m) {
+  const sc = S.cam.scale, pad = (S.meta.R * m + 0) , [e0, n1] = s2w(0, 0), [e1, n0] = s2w(S.W, S.H);
+  const E0 = e0 - pad, E1 = e1 + pad, N0 = n0 - pad, N1 = n1 + pad, out = [];
+  for (const i of S.order) { const E = S.cx[i], N = S.cy[i]; if (E >= E0 && E <= E1 && N >= N0 && N <= N1) out.push(i); }
+  return out;
+}
+const SEA = '#132b44';
+// world content (terrain, rivers, roads, borders, objects) for the current S.cam / S.W / S.H into ctx
+function renderBase() {
   const H = S.hex.cols, sc = S.cam.scale, R = S.meta.R, rad = R * sc + 0.5;
   S.rad = rad;
-  // sea-blue surround with a soft vignette
-  const bg = ctx.createRadialGradient(S.W / 2, S.H / 2, Math.min(S.W, S.H) * 0.2, S.W / 2, S.H / 2, Math.max(S.W, S.H) * 0.75);
-  bg.addColorStop(0, '#173350'); bg.addColorStop(1, '#0b1a2b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, S.W, S.H);
-  const vis = [];
-  for (const i of S.order) {
-    const [x, y] = w2s(S.cx[i], S.cy[i]);
-    if (x < -rad * 3 || y < -rad * 3 || x > S.W + rad * 3 || y > S.H + rad * 3) continue;
-    vis.push(i);
-  }
+  const vis = visHexes(4.5);
   S.vis = vis;
   const terrainMode = S.lens === 'terrain';
   // soft halo around the country
@@ -230,7 +313,7 @@ function renderStatic() {
     for (const i of vis) if (S.edgeHex[i]) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.moveTo(x + rad * f, y); ctx.arc(x, y, rad * f, 0, 6.3); }
     ctx.fill(); }
   // fills
-  for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.beginPath(); hexPathAt(x, y, rad); ctx.fillStyle = hexFill(i); ctx.fill(); }
+  for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.beginPath(); hexPathAt(x, y, rad + 0.7); ctx.fillStyle = hexFill(i); ctx.fill(); }
   if (terrainMode && rad >= 3) {
     // painted ground textures
     for (const i of vis) {
@@ -245,7 +328,6 @@ function renderStatic() {
       else if (im === 2 && rad > 5) { s = ART.pasture[v % 4]; a = 0.8; }
       else if (t === 1 && H.feat[i] !== 1) { s = ART.farm[(v >> 3) % 6]; a = 0.45; }
       if (s) { ctx.globalAlpha = a; ART.blit(ctx, s, x, y, rad); ctx.globalAlpha = 1; }
-      if (rad >= 4 && t !== 4) ART.blit(ctx, ART.VIGNETTE, x, y, rad);
     }
     // paper grain
     if (!S.paperPat) S.paperPat = ctx.createPattern(ART.PAPER, 'repeat');
@@ -254,8 +336,8 @@ function renderStatic() {
     ctx.fillRect(0, 0, S.W, S.H); ctx.restore();
   }
   // hex grid
-  if (rad > 6) {
-    ctx.strokeStyle = terrainMode ? 'rgba(255,250,225,.13)' : 'rgba(0,0,0,.18)'; ctx.lineWidth = 1;
+  if (terrainMode ? rad > 22 : rad > 6) {
+    ctx.strokeStyle = terrainMode ? 'rgba(255,250,225,.06)' : 'rgba(0,0,0,.14)'; ctx.lineWidth = 1;
     ctx.beginPath(); for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); hexPathAt(x, y, rad - 0.5); } ctx.stroke();
   }
   if (S.tg.rivers) {
@@ -274,6 +356,12 @@ function renderStatic() {
   // standing objects, back to front
   if (terrainMode) drawObjects(vis, rad);
   else if (S.tg.cities) for (const i of vis) { const c = S.cityHex.get(i); if (c && rad > 6) { const l = townLevel(c.pop); if (l) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.globalAlpha = 0.85; ART.blit(ctx, ART.town[l - 1][S.hh[i] % 3], x, y, rad); ctx.globalAlpha = 1; } } }
+}
+// labels, banners, wonders: depend on the viewport (collision avoidance), drawn once the camera settles
+function renderLabels() {
+  if (!S.hex) return;
+  const rad = S.meta.R * S.cam.scale + 0.5, terrainMode = S.lens === 'terrain';
+  S.rad = rad; const vis = visHexes(3); S.vis = vis;
   ctx = topCtx; ctx.clearRect(0, 0, S.W, S.H);
   if (rad < 16 && S.tg.borders) drawCantonNames(rad);
   if (S.tg.yields && rad > 16) for (const i of vis) drawYields(i, rad);
@@ -342,11 +430,12 @@ function drawBorders(rad) {
   };
   const civCol = ca => S.cantonBy.get(S.cantonCodes[ca])?.color || '#fff';
   if (rad > 9) { ctx.globalAlpha = 0.28; seg(band, rad * 0.83, s => civCol(s[4]), rad * 0.3); ctx.globalAlpha = 1; }
-  seg(line, rad * 0.965, () => 'rgba(15,12,8,.55)', Math.max(2.4, rad * 0.11));
-  seg(line, rad * 0.965, s => civCol(s[4]), Math.max(1.4, rad * 0.065));
+  // canton lines: hairline when zoomed out (otherwise every enclave reads as a ring of hex outlines)
+  if (rad > 7) seg(line, rad * 0.965, () => 'rgba(15,12,8,.55)', Math.max(2.4, rad * 0.11));
+  ctx.globalAlpha = rad > 7 ? 1 : 0.55; seg(line, rad * 0.965, s => civCol(s[4]), rad > 7 ? Math.max(1.4, rad * 0.065) : 0.8); ctx.globalAlpha = 1;
   seg(muni, rad, () => 'rgba(255,250,230,.25)', 1, [2, 3]);
-  seg(nat, rad * 1.01, () => 'rgba(10,8,5,.7)', Math.max(3, rad * 0.16));
-  seg(nat, rad * 1.01, () => '#f1e2b8', Math.max(1.4, rad * 0.07));
+  seg(nat, rad * 1.01, () => 'rgba(10,8,5,.6)', rad > 7 ? Math.max(3, rad * 0.16) : 1.8);
+  seg(nat, rad * 1.01, () => '#f1e2b8', rad > 7 ? Math.max(1.4, rad * 0.07) : 0.8);
 }
 function outlineMuni(bfs, rad) {
   const H = S.hex.cols; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
@@ -622,7 +711,7 @@ function buildLensUI() {
 function setLens(k) {
   S.lens = k; S.lensObj = S.allLenses.find(L => L.key === k); document.body.classList.toggle('lens-terrain', k === 'terrain');
   $$('.lens').forEach(b => b.classList.toggle('active', b.dataset.k === k));
-  renderLegend(); draw(); if ($('#dock').innerHTML) buildDock();
+  renderLegend(); invalidate(); if ($('#dock').innerHTML) buildDock();
   const url = new URL(location); url.searchParams.set('lens', k); history.replaceState(null, '', url);
 }
 function renderLegend() {
@@ -1129,17 +1218,23 @@ function drawAnim() {
     if (trainsOn) {
       const len = Math.max(3, Math.min(16, rad * 0.55)), wid = Math.max(1.6, Math.min(4.5, rad * 0.13));
       g.lineCap = 'round';
+      // batched: one path for all shadows, one per vehicle kind, one for all heads (a few draw calls instead of ~3 per train)
+      const shadow = new Path2D(), heads = new Path2D(), byKind = {}, glows = [];
       for (const v of A.vehicles) {
         const r = v.r; if (r.bb[2] < e0 || r.bb[0] > e1 || r.bb[3] < n0 || r.bb[1] > n1) continue;
         if (r.k === 'tram' && rad < 6) continue;
         const [E, N, tx, ty] = polyAt(r.p, r.cum, v.s); if (!onScreen(E, N)) continue;
         const [x, y] = w2s(E, N), lw = (r.k === 'tram' ? 0.5 : 1) * len / sc;
         const [xb, yb] = w2s(E - v.dir * tx * lw, N - v.dir * ty * lw);
-        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = wid + 1.5; g.beginPath(); g.moveTo(xb, yb); g.lineTo(x, y); g.stroke();
-        g.strokeStyle = VCOL[r.k]; g.lineWidth = wid; g.beginPath(); g.moveTo(xb, yb); g.lineTo(x, y); g.stroke();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, wid * 0.42, 0, 7); g.fill();
-        if (night > 0.3) { g.globalAlpha = night * 0.8; g.drawImage(GLOW, x - wid * 3, y - wid * 3, wid * 6, wid * 6); g.globalAlpha = 1; }
+        shadow.moveTo(xb, yb); shadow.lineTo(x, y);
+        const pk = byKind[r.k] ||= new Path2D(); pk.moveTo(xb, yb); pk.lineTo(x, y);
+        if (rad > 5) { heads.moveTo(x + wid * 0.42, y); heads.arc(x, y, wid * 0.42, 0, 6.3); }
+        if (night > 0.3) glows.push(x, y);
       }
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = wid + 1.5; g.stroke(shadow);
+      g.lineWidth = wid; for (const k in byKind) { g.strokeStyle = VCOL[k]; g.stroke(byKind[k]); }
+      if (rad > 5) { g.fillStyle = '#fff'; g.fill(heads); }
+      if (glows.length) { g.globalAlpha = night * 0.8; for (let k = 0; k < glows.length; k += 2) g.drawImage(GLOW, glows[k] - wid * 3, glows[k + 1] - wid * 3, wid * 6, wid * 6); g.globalAlpha = 1; }
     }
     // boats (07:00-21:00)
     if (inHours(h, 7, 21) && rad > 6) {
@@ -1231,21 +1326,20 @@ function frame(now) {
   }
   if (S.hex) {
     if (A.on) stepAnim(dt);
-    // While the camera moves, reuse the last full render (shifted and scaled); redraw in full once it settles.
     const c = S.cam, rc = S.rc, key = c.E + ',' + c.N + ',' + c.scale;
     if (key !== S.camKey) { S.camKey = key; S.lastMove = now; S.miniDirty = true; }
-    const camOff = !rc || rc.E !== c.E || rc.N !== c.N || rc.scale !== c.scale;
-    let tf = null;
-    if (S.dirty || camOff) {
-      if (!rc || now - S.lastMove > 120 || (S.dirty && !camOff)) { S.dirty = false; renderStatic(); S.rc = { E: c.E, N: c.N, scale: c.scale }; }
-      else { const f = c.scale / rc.scale; tf = [f, S.W / 2 * (1 - f) + (rc.E - c.E) * c.scale, S.H / 2 * (1 - f) + (c.N - rc.N) * c.scale]; }
-    }
     S.rad = S.meta.R * c.scale + 0.5;
+    const camOff = !rc || rc.E !== c.E || rc.N !== c.N || rc.scale !== c.scale;
+    if ((S.dirty || camOff) && (S.forceTop || now - S.lastMove > 90)) { S.dirty = false; S.forceTop = false; renderLabels(); S.rc = { E: c.E, N: c.N, scale: c.scale }; }
+    drawTiles(now);
     mainCtx.clearRect(0, 0, S.W, S.H);
-    if (tf) { mainCtx.fillStyle = '#0f2236'; mainCtx.fillRect(0, 0, S.W, S.H); mainCtx.drawImage(baseCv, tf[1], tf[2], S.W * tf[0], S.H * tf[0]); }
-    else mainCtx.drawImage(baseCv, 0, 0, S.W, S.H);
     drawAnim();
-    if (tf) mainCtx.drawImage(topCv, tf[1], tf[2], S.W * tf[0], S.H * tf[0]); else mainCtx.drawImage(topCv, 0, 0, S.W, S.H);
+    const r2 = S.rc, tkey = c.E + ',' + c.N + ',' + c.scale + '|' + r2.E + ',' + r2.N + ',' + r2.scale;
+    if (tkey !== S.topKey) {
+      S.topKey = tkey;
+      if (r2.E === c.E && r2.N === c.N && r2.scale === c.scale) topCv.style.transform = '';
+      else { const f = c.scale / r2.scale, ox = S.W / 2 * (1 - f) + (r2.E - c.E) * c.scale, oy = S.H / 2 * (1 - f) + (c.N - r2.N) * c.scale; topCv.style.transform = `translate(${ox}px,${oy}px) scale(${f})`; }
+    }
     ctx = mainCtx; drawHover(S.rad || 5); drawSelPulse(); drawMinimap();
     updateClock();
   }
@@ -1330,7 +1424,7 @@ async function boot() {
   try { await load(); } catch (e) { $('#loading').textContent = 'Daten konnten nicht geladen werden: ' + e.message; throw e; }
   buildLensUI(); buildSearch(); renderTop();
   initAnim(await getJSON('anim.json').catch(() => null)); buildClock();
-  for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; draw(); if ($('#dock').innerHTML) buildDock(); }; }
+  for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; invalidate(); if ($('#dock').innerHTML) buildDock(); }; }
   $('#btn-advisors').onclick = () => openAdvisors();
   $('#btn-explorer').onclick = () => openExplorer();
   $('#btn-civs').onclick = () => openCivs();

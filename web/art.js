@@ -131,7 +131,10 @@ const ART = (() => {
   }
 
   // ---------- hex-filling textures (fields, vineyards, glacier, water) ----------
-  function hexTex(seed, fn) { return mk(RS * 2, RS * 2, g => { g.save(); hexPath(g, RS + 0.5); g.clip(); fn(g, rng(seed)); g.restore(); }); }
+  // ground textures fade out towards the hex edge so neighbouring fields blend instead of showing the grid
+  function hexTex(seed, fn) { return mk(RS * 2, RS * 2, g => { g.save(); hexPath(g, RS + 0.5); g.clip(); fn(g, rng(seed)); g.restore();
+    g.globalCompositeOperation = 'destination-in'; const m = g.createRadialGradient(0, 0, RS * 0.62, 0, 0, RS * 1.0);
+    m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(-RS, -RS, RS * 2, RS * 2); g.globalCompositeOperation = 'source-over'; }); }
   const FIELD = ['#d8b85a', '#c9a547', '#a9b252', '#8fa84a', '#bf9152', '#e2cb76', '#7f9c45', '#b8b35e', '#cfae5e'];
   function farm(seed) {
     return hexTex(seed, (g, r) => {
