@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SwissCiv — Switzerland as a Civilization map, from real data</title>
+<title>SwissCiv — die Schweiz als Civilization-Karte, aus echten Daten</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,29 +12,29 @@
 <header id="topbar">
   <div class="brand"><span class="cross">✚</span> SwissCiv</div>
   <div id="yields"></div>
-  <div id="clock" title="Simulated time of day: drives day/night, timetables and traffic">
-    <button id="ck-play">⏸</button><span id="ck-time">--:--</span>
-    <input type="range" id="ck-slider" min="0" max="23.99" step="0.05">
-    <select id="ck-speed"><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select>
+  <div id="clock" title="Simulierte Tageszeit: steuert Tag/Nacht, Fahrpläne und Verkehr">
+    <button id="ck-play" title="Animation anhalten/fortsetzen" aria-label="Animation anhalten/fortsetzen">⏸</button><span id="ck-time">--:--</span>
+    <input type="range" id="ck-slider" title="Tageszeit" aria-label="Tageszeit" min="0" max="23.99" step="0.05">
+    <select id="ck-speed" title="Geschwindigkeit" aria-label="Geschwindigkeit"><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select>
   </div>
   <div class="topbtns">
-    <button id="btn-tour" title="A guided tour of the map">▶ Tour</button>
-    <button id="btn-advisors" title="Advisors">Advisors</button>
-    <button id="btn-explorer" title="Explorer: table and scatter plot of all municipalities">Explorer</button>
-    <button id="btn-civs" title="The 26 cantons as civilizations">Civilizations</button>
-    <button id="btn-help" title="About and data sources">?</button>
+    <button id="btn-tour" title="Ein geführter Rundgang durch die Karte">▶ Rundgang</button>
+    <button id="btn-advisors" title="Berater">Berater</button>
+    <button id="btn-explorer" title="Explorer: Tabelle und Streudiagramm aller Gemeinden">Explorer</button>
+    <button id="btn-civs" title="Die 26 Kantone als Zivilisationen">Zivilisationen</button>
+    <button id="btn-help" title="Über SwissCiv und Datenquellen" aria-label="Hilfe und Datenquellen">?</button>
   </div>
 </header>
 
 <aside id="lenses">
-  <div class="panel-title">Lenses</div>
+  <div class="panel-title">Ansichten</div>
   <div id="lens-list"></div>
 </aside>
 
 <div id="legend"></div>
 
 <div id="search-wrap">
-  <input id="search" placeholder="Find a municipality, peak, wonder…" autocomplete="off">
+  <input id="search" placeholder="Gemeinde, Gipfel, Weltwunder suchen…" aria-label="Suche" autocomplete="off">
   <div id="search-results"></div>
 </div>
 
@@ -44,27 +44,27 @@
 
 <div id="modal" class="hidden">
   <div id="modal-box">
-    <button id="modal-close">✕</button>
+    <button id="modal-close" title="Schliessen" aria-label="Schliessen">✕</button>
     <div id="modal-content"></div>
   </div>
 </div>
 
 <div id="toggles">
-  <label><input type="checkbox" id="tg-cities" checked> Cities</label>
-  <label><input type="checkbox" id="tg-wonders" checked> Wonders</label>
-  <label><input type="checkbox" id="tg-res" checked> Resources</label>
-  <label><input type="checkbox" id="tg-yields"> Yields</label>
-  <label><input type="checkbox" id="tg-rivers" checked> Rivers</label>
-  <label><input type="checkbox" id="tg-rail"> Railways</label>
-  <label><input type="checkbox" id="tg-roads"> Motorways</label>
-  <label><input type="checkbox" id="tg-improv" checked> Improvements</label>
-  <label><input type="checkbox" id="tg-borders" checked> Borders</label>
-  <label><input type="checkbox" id="tg-traffic" checked> Traffic</label>
-  <label><input type="checkbox" id="tg-daynight" checked> Day/night</label>
-  <label><input type="checkbox" id="tg-weather" checked> Weather</label>
+  <label><input type="checkbox" id="tg-cities" checked> Städte</label>
+  <label><input type="checkbox" id="tg-wonders" checked> Weltwunder</label>
+  <label><input type="checkbox" id="tg-res" checked> Ressourcen</label>
+  <label><input type="checkbox" id="tg-yields"> Erträge</label>
+  <label><input type="checkbox" id="tg-rivers" checked> Flüsse</label>
+  <label><input type="checkbox" id="tg-rail"> Eisenbahn</label>
+  <label><input type="checkbox" id="tg-roads"> Autobahnen</label>
+  <label><input type="checkbox" id="tg-improv" checked> Modernisierungen</label>
+  <label><input type="checkbox" id="tg-borders" checked> Grenzen</label>
+  <label><input type="checkbox" id="tg-traffic" checked> Verkehr</label>
+  <label><input type="checkbox" id="tg-daynight" checked> Tag/Nacht</label>
+  <label><input type="checkbox" id="tg-weather" checked> Wetter</label>
 </div>
 
-<div id="loading">Surveying the Confederation…</div>
+<div id="loading">Vermesse die Eidgenossenschaft…</div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -20,14 +20,14 @@ const ICON = { food: '🌾', prod: '⚙️', gold: '💰', sci: '🧪', cult: '�
 const YCOL = { food: '#7cc455', prod: '#d98c3a', gold: '#f2c94c', sci: '#4fa8e8', cult: '#c77ddb', faith: '#e8e3c4' };
 
 const TERRAIN = [
-  { name: 'Grassland', col: '#5f8f3a' }, { name: 'Plains', col: '#9a9a48' }, { name: 'Tundra', col: '#8c8a6a' },
-  { name: 'Snow', col: '#e6edf0' }, { name: 'Lake', col: '#2f6c9a' }, { name: 'Glacier', col: '#cfe6f2' },
-  { name: 'Mountains', col: '#7b7266' }];
-const FEATURE = ['', 'Woods', 'Marsh'];
+  { name: 'Grasland', col: '#5f8f3a' }, { name: 'Ebene', col: '#9a9a48' }, { name: 'Tundra', col: '#8c8a6a' },
+  { name: 'Schnee', col: '#e6edf0' }, { name: 'See', col: '#2f6c9a' }, { name: 'Gletscher', col: '#cfe6f2' },
+  { name: 'Gebirge', col: '#7b7266' }];
+const FEATURE = ['', 'Wald', 'Sumpf'];
 const RES = [
-  { name: 'Wheat', ico: '🌾' }, { name: 'Cattle', ico: '🐄' }, { name: 'Wine', ico: '🍇' }, { name: 'Alpine Cheese', ico: '🧀' },
-  { name: 'Stone', ico: '🪨' }, { name: 'Fish', ico: '🐟' }, { name: 'Fruit', ico: '🍎' }, { name: 'Timber', ico: '🪵' }];
-const IMPROV = ['', 'Farm', 'Pasture', 'Vineyard', 'Orchard', 'Quarry', 'Alpine pasture', 'Neighborhood', 'Industrial site'];
+  { name: 'Weizen', ico: '🌾' }, { name: 'Rinder', ico: '🐄' }, { name: 'Wein', ico: '🍇' }, { name: 'Alpkäse', ico: '🧀' },
+  { name: 'Stein', ico: '🪨' }, { name: 'Fisch', ico: '🐟' }, { name: 'Obst', ico: '🍎' }, { name: 'Holz', ico: '🪵' }];
+const IMPROV = ['', 'Bauernhof', 'Weide', 'Rebberg', 'Obstgarten', 'Steinbruch', 'Alp', 'Wohnquartier', 'Industrieareal'];
 
 // ---------- formatting ----------
 function fmt(v, unit = '', digits) {
@@ -36,10 +36,10 @@ function fmt(v, unit = '', digits) {
   const a = Math.abs(v);
   let s;
   if (unit === '%') s = (digits !== undefined ? v.toFixed(digits) : a < 10 ? v.toFixed(1) : v.toFixed(0)) + '%';
-  else if (a >= 1e9) s = (v / 1e9).toFixed(1) + ' bn';
-  else if (a >= 1e6) s = (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + ' M';
-  else if (a >= 1e4) s = Math.round(v / 1e3) + 'k';
-  else if (a >= 1000) s = Math.round(v).toLocaleString('en-US').replace(/,/g, ' ');
+  else if (a >= 1e9) s = (v / 1e9).toFixed(1) + ' Mrd.';
+  else if (a >= 1e6) s = (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + ' Mio.';
+  else if (a >= 1e4) s = Math.round(v / 1e3) + ' Tsd.';
+  else if (a >= 1000) s = Math.round(v).toLocaleString('de-CH');
   else if (a >= 100) s = v.toFixed(0);
   else if (a >= 10) s = v.toFixed(digits ?? 1);
   else s = v.toFixed(digits ?? (a < 1 && a > 0 ? 2 : 1));
@@ -460,12 +460,12 @@ function showTip(i, cx, cy) {
     const v = H[L.key]?.[i];
     lensLine = `<div><b>${esc(L.name)}:</b> ${L.type === 'cat' ? esc(L.catMap.get(v)?.label ?? '—') : fmt(v, L.unit)}</div>`;
   }
-  const terr = TERRAIN[H.t[i]].name + (H.hill[i] && H.t[i] !== 6 ? ' Hills' : '') + (H.feat[i] ? ', ' + FEATURE[H.feat[i]] : '');
+  const terr = TERRAIN[H.t[i]].name + (H.hill[i] && H.t[i] !== 6 ? ', Hügel' : '') + (H.feat[i] ? ', ' + FEATURE[H.feat[i]] : '');
   const res = H.res[i] >= 0 ? ` · ${RES[H.res[i]].ico} ${RES[H.res[i]].name}` : '';
   tt.innerHTML = `<div class="tt-title">${esc(m?.name ?? '—')} <span class="tt-sub">${esc(m?.canton ?? '')}</span></div>
     <div class="tt-sub">${terr}${res} · ${fmt(H.elev[i], 'm')}</div>${lensLine}
     <div>${['food', 'prod', 'gold', 'sci', 'cult', 'faith'].map(k => `${ICON[k]}${H[k][i]}`).join(' ')}</div>
-    <div class="tt-sub">👥 ${fmt(H.pop[i])} residents · 💼 ${fmt(H.jobs[i])} jobs on this tile</div>`;
+    <div class="tt-sub">👥 ${fmt(H.pop[i])} Einwohner · 💼 ${fmt(H.jobs[i])} Arbeitsplätze auf diesem Feld</div>`;
   tt.style.display = 'block';
   tt.style.left = Math.min(cx + 16, window.innerWidth - 330) + 'px'; tt.style.top = Math.min(cy + 16, window.innerHeight - 140) + 'px';
 }
@@ -482,22 +482,22 @@ function flyTo(E, N, scale) {
 function showTilePanel(i) {
   const H = S.hex.cols, m = S.muniBy.get(H.muni[i]); const p = $('#tile-panel'); p.classList.remove('hidden');
   const civ = S.cantonBy.get(m?.canton);
-  const terr = TERRAIN[H.t[i]].name + (H.hill[i] && H.t[i] !== 6 ? ' (Hills)' : '') + (H.feat[i] ? ' · ' + FEATURE[H.feat[i]] : '');
+  const terr = TERRAIN[H.t[i]].name + (H.hill[i] && H.t[i] !== 6 ? ' (Hügel)' : '') + (H.feat[i] ? ' · ' + FEATURE[H.feat[i]] : '');
   const lc = H.lc?.[i];
   const why = S.hex.why?.[i] || '';
   p.innerHTML = `<div class="panel-title">${terr}</div>
-    <div class="sub">Tile ${H.q[i]},${H.r[i]} · ${fmt(H.elev[i], 'm')} a.s.l. · ${(S.meta.hex_km2).toFixed(1)} km²</div>
+    <div class="sub">Feld ${H.q[i]},${H.r[i]} · ${fmt(H.elev[i], 'm')} ü. M. · ${(S.meta.hex_km2).toFixed(1)} km²</div>
     <div class="yrow">${['food', 'prod', 'gold', 'sci', 'cult', 'faith'].map(k => `<span class="ychip" style="color:${YCOL[k]}">${ICON[k]} ${H[k][i]}</span>`).join('')}</div>
-    ${H.res[i] >= 0 ? `<div>Resource: ${RES[H.res[i]].ico} <b>${RES[H.res[i]].name}</b></div>` : ''}
-    ${H.imp[i] ? `<div>Improvement: <b>${IMPROV[H.imp[i]]}</b></div>` : ''}
+    ${H.res[i] >= 0 ? `<div>Ressource: ${RES[H.res[i]].ico} <b>${RES[H.res[i]].name}</b></div>` : ''}
+    ${H.imp[i] ? `<div>Modernisierung: <b>${IMPROV[H.imp[i]]}</b></div>` : ''}
     ${why ? `<div class="why" style="margin-top:6px">${esc(why)}</div>` : ''}
-    <h3 style="color:var(--gold);margin:10px 0 4px">Land cover</h3>
+    <h3 style="color:var(--gold);margin:10px 0 4px">Bodenbedeckung</h3>
     ${landCoverBars(i)}
     <div class="kv" style="margin-top:8px">
-      <div>Residents</div><div>${fmt(H.pop[i])}</div><div>Jobs</div><div>${fmt(H.jobs[i])}</div>
+      <div>Einwohner</div><div>${fmt(H.pop[i])}</div><div>Arbeitsplätze</div><div>${fmt(H.jobs[i])}</div>
       ${S.lenses.filter(L => L.type === 'num' && L.tile !== false && H[L.key]).slice(0, 40).map(L => `<div>${esc(L.name)}</div><div>${fmt(H[L.key][i], L.unit)}</div>`).join('')}
     </div>
-    ${m ? `<div style="margin-top:10px"><button id="open-city">🏛 Open ${esc(m.name)} (${esc(civ?.name ?? m.canton)})</button></div>` : ''}`;
+    ${m ? `<div style="margin-top:10px"><button id="open-city">🏛 ${esc(m.name)} öffnen (${esc(civ?.name ?? m.canton)})</button></div>` : ''}`;
   if (m) $('#open-city').onclick = () => openCity(m.bfs_nr);
 }
 function landCoverBars(i) {
@@ -508,11 +508,11 @@ function landCoverBars(i) {
 
 // ---------- lenses UI ----------
 function buildLensUI() {
-  const all = [{ key: 'terrain', name: 'Terrain', group: 'Map', type: 'terrain', desc: 'Civ-style terrain derived from swissALTIregio elevation and the BFS Arealstatistik land-cover survey (4.1 M sample points).' }, ...S.lenses];
+  const all = [{ key: 'terrain', name: 'Gelände', group: 'Karte', type: 'terrain', desc: 'Gelände im Civ-Stil, abgeleitet aus den Höhendaten swissALTIregio und der Arealstatistik des BFS (4,1 Mio. Stichprobenpunkte).' }, ...S.lenses];
   S.allLenses = all;
   for (const L of all) if (L.type === 'cat') L.catMap = new Map(L.cats.map(c => [c.v, c]));
   const groups = [...new Set(all.map(L => L.group))];
-  S.openGroups ||= new Set(groups.filter(g => g !== 'Popular votes' && g !== 'Explorer'));
+  S.openGroups ||= new Set(groups.filter(g => !/^(Popular votes|Volksabstimmungen|Explorer)$/i.test(g)));
   $('#lens-list').innerHTML = groups.map(g => `<div class="lens-group" data-g="${esc(g)}">${S.openGroups.has(g) ? '▾' : '▸'} ${esc(g)} <span class="sub">(${all.filter(L => L.group === g).length})</span></div><div class="lens-items" ${S.openGroups.has(g) ? '' : 'style="display:none"'}>` + all.filter(L => L.group === g).map(L => `<button class="lens${L.key === S.lens ? ' active' : ''}" data-k="${L.key}" title="${esc(L.desc || '')}">${esc(L.icon ? L.icon + ' ' : '')}${esc(L.name)}</button>`).join('') + '</div>').join('');
   $$('.lens').forEach(b => b.onclick = () => setLens(b.dataset.k));
   $$('.lens-group').forEach(h => h.onclick = () => { const g = h.dataset.g; if (S.openGroups.has(g)) S.openGroups.delete(g); else S.openGroups.add(g); buildLensUI(); });
@@ -526,14 +526,14 @@ function setLens(k) {
 function renderLegend() {
   const L = S.lensObj, el = $('#legend');
   if (!L || L.key === 'terrain') {
-    el.innerHTML = `<div class="ltitle">Terrain</div><div class="cats">${TERRAIN.map(t => `<span class="cat"><span class="sw" style="background:${t.col}"></span>${t.name}</span>`).join('')}
-      <span class="cat">🌲 Woods</span><span class="cat">⛰ Hills (shaded)</span></div>
+    el.innerHTML = `<div class="ltitle">Gelände</div><div class="cats">${TERRAIN.map(t => `<span class="cat"><span class="sw" style="background:${t.col}"></span>${t.name}</span>`).join('')}
+      <span class="cat">🌲 Wald</span><span class="cat">⛰ Hügel (schattiert)</span></div>
       <div class="cats" style="margin-top:4px">${RES.map(r => `<span class="cat">${r.ico} ${r.name}</span>`).join('')}</div>
-      <div class="ldesc">${esc(S.allLenses[0].desc)} Click any tile for details, a city for its City View. Scroll to zoom.</div>`;
+      <div class="ldesc">${esc(S.allLenses[0].desc)} Feld anklicken für Details, Stadt anklicken für die Stadtansicht. Mausrad zum Zoomen.</div>`;
     return;
   }
   if (L.type === 'cat') {
-    el.innerHTML = `<div class="ltitle">${esc(L.name)}</div><div class="cats">${L.cats.map(c => `<span class="cat"><span class="sw" style="background:${c.color}"></span>${esc(c.label)}</span>`).join('')}</div><div class="ldesc">${esc(L.desc || '')}${L.source ? ` <span class="src">Source: ${esc(L.source)}</span>` : ''}</div>`;
+    el.innerHTML = `<div class="ltitle">${esc(L.name)}</div><div class="cats">${L.cats.map(c => `<span class="cat"><span class="sw" style="background:${c.color}"></span>${esc(c.label)}</span>`).join('')}</div><div class="ldesc">${esc(L.desc || '')}${L.source ? ` <span class="src">Quelle: ${esc(L.source)}</span>` : ''}</div>`;
     return;
   }
   const stops = (PAL[L.palette] || PAL.viridis).join(',');
@@ -541,16 +541,16 @@ function renderLegend() {
   el.innerHTML = `<div class="ltitle">${esc(L.name)}${L.unit ? ` <span class="sub">(${esc(L.unit)})</span>` : ''}</div>
     <div class="bar" style="background:linear-gradient(90deg,${stops})"></div>
     <div class="ticks">${[0, .25, .5, .75, 1].map(t => `<span>${fmt(inv(t), L.unit === '%' ? '%' : '')}</span>`).join('')}</div>
-    <div class="ldesc">${esc(L.desc || '')}${L.source ? ` <span class="src">Source: ${esc(L.source)}</span>` : ''}</div>`;
+    <div class="ldesc">${esc(L.desc || '')}${L.source ? ` <span class="src">Quelle: ${esc(L.source)}</span>` : ''}</div>`;
 }
 
 // ---------- search ----------
 function buildSearch() {
   const idx = [];
-  for (const m of S.munis) idx.push({ label: m.name, sub: `${m.canton} · ${fmt(m.pop)} residents`, E: m.E, N: m.N, muni: m.bfs_nr, w: m.pop });
-  for (const w of S.wonders) idx.push({ label: w.name, sub: (w.kind === 'natural' ? 'Natural wonder' : 'Wonder') + ' · ' + w.rule, E: w.E, N: w.N, wonder: w, w: 1e7 });
+  for (const m of S.munis) idx.push({ label: m.name, sub: `${m.canton} · ${fmt(m.pop)} Einwohner`, E: m.E, N: m.N, muni: m.bfs_nr, w: m.pop });
+  for (const w of S.wonders) idx.push({ label: w.name, sub: (w.kind === 'natural' ? 'Naturwunder' : 'Weltwunder') + ' · ' + w.rule, E: w.E, N: w.N, wonder: w, w: 1e7 });
   for (const f of S.features) if (f.n && f.search) idx.push({ label: f.n, sub: f.cat, E: f.E, N: f.N, w: f.w || 0 });
-  for (const c of S.cantons) idx.push({ label: c.name, sub: 'Canton (civilization)', E: c.E, N: c.N, w: 1e8, scale: 0.004 });
+  for (const c of S.cantons) idx.push({ label: c.name, sub: 'Kanton (Zivilisation)', E: c.E, N: c.N, w: 1e8, scale: 0.004 });
   const inp = $('#search'), res = $('#search-results');
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   idx.forEach(o => o.k = norm(o.label));
@@ -576,7 +576,7 @@ function srcLink(id) { const s = S.sources.find(x => x.id === id); return s ? `<
 function bars(rows, opts = {}) { // rows: [{label, v, nat, color, txt}]
   const max = opts.max ?? Math.max(...rows.map(r => Math.max(r.v || 0, r.nat || 0)), 1e-9);
   return rows.map(r => `<div class="bar-row" style="${opts.cols ? 'grid-template-columns:' + opts.cols : ''}"><span title="${esc(r.title || '')}">${esc(r.label)}</span>
-    <div class="bar-bg"><div class="bar-fg" style="width:${100 * (r.v || 0) / max}%;background:${r.color || 'var(--gold)'}"></div>${r.nat !== undefined ? `<div class="bar-nat" style="left:${100 * r.nat / max}%" title="Swiss average"></div>` : ''}</div>
+    <div class="bar-bg"><div class="bar-fg" style="width:${100 * (r.v || 0) / max}%;background:${r.color || 'var(--gold)'}"></div>${r.nat !== undefined ? `<div class="bar-nat" style="left:${100 * r.nat / max}%" title="Schweizer Durchschnitt"></div>` : ''}</div>
     <span class="n">${r.txt ?? fmt(r.v, opts.unit)}</span></div>`).join('');
 }
 
@@ -587,7 +587,7 @@ function openCity(bfs) {
   const civ = S.cantonBy.get(m.canton) || {};
   const nat = S.meta.national || {};
   const y = m.yields || {};
-  const dists = (m.districts || []).map(d => `<div class="card"><div class="ctitle"><span class="ico">${d.icon}</span>${esc(d.name)}${d.level ? ` <span class="pill">${esc(d.level)}</span>` : ''}</div><div class="why">${esc(d.why)}</div></div>`).join('') || '<div class="sub">No specialised district: jobs here mirror the Swiss mix (or are too few to call).</div>';
+  const dists = (m.districts || []).map(d => `<div class="card"><div class="ctitle"><span class="ico">${d.icon}</span>${esc(d.name)}${d.level ? ` <span class="pill">${esc(d.level)}</span>` : ''}</div><div class="why">${esc(d.why)}</div></div>`).join('') || '<div class="sub">Kein spezialisierter Bezirk: Die Arbeitsplätze entsprechen dem Schweizer Mix (oder sind zu wenige für eine Aussage).</div>';
   const cdef = S.meta.citizens || [];
   const per = Math.max(1, (m.jobs || 0) / 30);
   const cit = (m.cit || []).map((sh, k) => ({ ...cdef[k], share: sh, n: Math.round(sh * (m.jobs || 0) / per) }));
@@ -606,34 +606,34 @@ function openCity(bfs) {
   modal(`
     <div style="display:flex;gap:14px;align-items:center">
       <div style="width:56px;height:56px;border-radius:50%;background:${civ.color};border:3px solid ${civ.color2 || '#fff'};display:flex;align-items:center;justify-content:center;font:bold 24px Georgia;color:${civ.color2 || '#fff'}">${citySize(m.pop)}</div>
-      <div><h1>${esc(m.name)}</h1><div class="sub">${esc(civ.name || m.canton)} · ${esc(m.district_name || '')} · ${esc(m.lang_label || '')} · ${fmt(m.pop)} residents · ${fmt(m.area_km2, 'km²')}
-      ${m.capital === 'federal' ? ' · ★ Federal city' : m.capital ? ' · ✦ Cantonal capital' : ''}</div></div>
+      <div><h1>${esc(m.name)}</h1><div class="sub">${esc(civ.name || m.canton)} · ${esc(m.district_name || '')} · ${esc(m.lang_label || '')} · ${fmt(m.pop)} Einwohner · ${fmt(m.area_km2, 'km²')}
+      ${m.capital === 'federal' ? ' · ★ Bundesstadt' : m.capital ? ' · ✦ Kantonshauptort' : ''}</div></div>
     </div>
     <div class="yrow" style="margin-top:12px">${['food', 'prod', 'gold', 'sci', 'cult', 'faith'].map(k => `<span class="ychip" style="color:${YCOL[k]}" title="${esc(S.meta.yield_desc?.[k] || '')}">${ICON[k]} ${y[k] ?? 0}</span>`).join('')}
-      <span class="ychip">💼 ${fmt(m.jobs)} jobs</span>${m.gdp_mchf ? `<span class="ychip">GDP ≈ ${fmt(m.gdp_mchf * 1e6)} CHF</span>` : ''}</div>
+      <span class="ychip">💼 ${fmt(m.jobs)} Arbeitsplätze</span>${m.gdp_mchf ? `<span class="ychip">BIP ≈ ${fmt(m.gdp_mchf * 1e6)} CHF</span>` : ''}</div>
     ${highlights ? `<ul>${highlights}</ul>` : ''}
-    <h2>Districts</h2><div class="sub" style="margin-bottom:6px">A district appears when the share of local jobs in a branch is far above the Swiss share (location quotient), or when a real institution sits here.</div>
+    <h2>Bezirke</h2><div class="sub" style="margin-bottom:6px">Ein Bezirk entsteht, wenn der Anteil der lokalen Arbeitsplätze in einer Branche weit über dem Schweizer Anteil liegt (Standortquotient) oder wenn hier eine reale Institution ansässig ist.</div>
     <div class="grid3">${dists}</div>
-    <h2>Citizens</h2><div class="sub">Each icon is about ${fmt(m.cit_per)} workers, by branch of the local jobs (STATENT). White line = Swiss share.</div>
+    <h2>Bürger</h2><div class="sub">Jedes Symbol steht für rund ${fmt(m.cit_per)} Beschäftigte, nach Branche der lokalen Arbeitsplätze (STATENT). Weisse Linie = Schweizer Anteil.</div>
     <div class="citizens">${citIcons}</div>${citBars}
-    ${bld ? `<h2>Buildings</h2><div class="grid3">${bld}</div>` : ''}
-    ${wond ? `<h2>Wonders</h2><div class="grid3">${wond}</div>` : ''}
-    ${party ? `<h2>Government</h2><div class="sub">National Council 2023, party strength here vs Switzerland (white line)</div>${party}` : ''}
-    ${m.votes?.length ? `<h3>Popular votes (yes %)</h3>${bars(m.votes.map(v => ({ label: v.t, v: v.v, nat: v.nat, color: v.v >= 50 ? '#4caf50' : '#c0392b', txt: fmt(v.v, '%'), title: v.t })), { max: 100, cols: '260px 1fr 60px' })}` : ''}
-    <h2>Statistics</h2><div class="grid3">${statsHtml}</div>
-    <p class="src">All values are official statistics; see “?” for the full source list. Yields are SwissCiv conversions: ${esc(S.meta.yield_rule || '')}</p>`);
+    ${bld ? `<h2>Gebäude</h2><div class="grid3">${bld}</div>` : ''}
+    ${wond ? `<h2>Weltwunder</h2><div class="grid3">${wond}</div>` : ''}
+    ${party ? `<h2>Regierung</h2><div class="sub">Nationalrat 2023, Parteistärke hier im Vergleich zur Schweiz (weisse Linie)</div>${party}` : ''}
+    ${m.votes?.length ? `<h3>Volksabstimmungen (Ja-Anteil in %)</h3>${bars(m.votes.map(v => ({ label: v.t, v: v.v, nat: v.nat, color: v.v >= 50 ? '#4caf50' : '#c0392b', txt: fmt(v.v, '%'), title: v.t })), { max: 100, cols: '260px 1fr 60px' })}` : ''}
+    <h2>Statistiken</h2><div class="grid3">${statsHtml}</div>
+    <p class="src">Alle Werte stammen aus der amtlichen Statistik; die vollständige Quellenliste unter «?». Die Erträge sind SwissCiv-Umrechnungen: ${esc(S.meta.yield_rule || '')}</p>`);
   $$('[data-w]').forEach(el => el.onclick = () => openWonder(S.wonders.find(w => w.name === el.dataset.w)));
 }
 
 function openWonder(w) {
   if (!w) return;
-  modal(`<h1>${w.icon} ${esc(w.name)}</h1><div class="sub">${w.kind === 'natural' ? 'Natural wonder' : 'World wonder'} · ${esc(S.muniBy.get(w.bfs_nr)?.name || '')}</div>
+  modal(`<h1>${w.icon} ${esc(w.name)}</h1><div class="sub">${w.kind === 'natural' ? 'Naturwunder' : 'Weltwunder'} · ${esc(S.muniBy.get(w.bfs_nr)?.name || '')}</div>
     <div class="quote">${esc(w.rule)}</div>
     ${w.desc ? `<p>${esc(w.desc)}</p>` : ''}
     ${w.stats ? `<div class="kv">${Object.entries(w.stats).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join('')}</div>` : ''}
-    ${w.effect ? `<h3>Effect</h3><p>${esc(w.effect)}</p>` : ''}
-    <p class="src">Source: ${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.source || w.url)}</a>` : esc(w.source || '')}</p>
-    <button id="goto-w">Show on map</button> ${w.bfs_nr ? `<button id="goto-c">City View</button>` : ''}`);
+    ${w.effect ? `<h3>Wirkung</h3><p>${esc(w.effect)}</p>` : ''}
+    <p class="src">Quelle: ${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.source || w.url)}</a>` : esc(w.source || '')}</p>
+    <button id="goto-w">Auf Karte zeigen</button> ${w.bfs_nr ? `<button id="goto-c">Stadtansicht</button>` : ''}`);
   $('#goto-w').onclick = () => { $('#modal').classList.add('hidden'); flyTo(w.E, w.N, 0.02); };
   if (w.bfs_nr) $('#goto-c').onclick = () => openCity(w.bfs_nr);
 }
@@ -641,8 +641,8 @@ function openWonder(w) {
 // ---------- Civilizations ----------
 function openCivs() {
   const rows = [...S.cantons].sort((a, b) => b.pop - a.pop);
-  modal(`<h1>The 26 Civilizations</h1><div class="sub">Each canton is a civilization: own colours (from its coat of arms), capital, language and economy.</div>
-  <div class="tablewrap" style="max-height:none"><table class="t"><thead><tr><th></th><th>Civilization</th><th>Capital</th><th>Language</th><th>Pop.</th><th>Area</th><th>GDP</th><th>GDP/cap.</th><th>Strongest district</th><th>Wonders</th></tr></thead><tbody>
+  modal(`<h1>Die 26 Zivilisationen</h1><div class="sub">Jeder Kanton ist eine Zivilisation: mit eigenen Farben (aus dem Wappen), Hauptort, Sprache und Wirtschaft.</div>
+  <div class="tablewrap" style="max-height:none"><table class="t"><thead><tr><th></th><th>Zivilisation</th><th>Hauptort</th><th>Sprache</th><th>Einw.</th><th>Fläche</th><th>BIP</th><th>BIP/Kopf</th><th>Stärkster Bezirk</th><th>Weltwunder</th></tr></thead><tbody>
   ${rows.map(c => `<tr class="clk" data-c="${c.canton}"><td><span class="sw" style="display:inline-block;width:14px;height:14px;background:${c.color};border:2px solid ${c.color2}"></span></td><td><b>${esc(c.name)}</b> <span class="sub">${c.canton}</span></td><td>${esc(c.capital_name || '')}</td><td>${esc(c.lang || '')}</td><td class="n">${fmt(c.pop)}</td><td class="n">${fmt(c.area_km2, 'km²')}</td><td class="n">${c.gdp_mchf ? fmt(c.gdp_mchf * 1e6) : '—'}</td><td class="n">${c.gdp_pc ? fmt(c.gdp_pc) : '—'}</td><td>${esc(c.top_district || '')}</td><td class="n">${c.n_wonders || 0}</td></tr>`).join('')}
   </tbody></table></div>
   ${S.cantons[0]?.agenda ? '' : ''}<div class="grid3" style="margin-top:14px">${rows.map(c => `<div class="card"><div class="ctitle"><span class="sw" style="display:inline-block;width:12px;height:12px;background:${c.color}"></span>${esc(c.name)}</div><div class="why">${esc(c.agenda || '')}</div></div>`).join('')}</div>`);
@@ -651,18 +651,18 @@ function openCivs() {
 
 // ---------- Advisors ----------
 function openAdvisors(id) {
-  const adv = S.advisors; if (!adv.length) { modal('<h1>Advisors</h1><p>No advisor data.</p>'); return; }
+  const adv = S.advisors; if (!adv.length) { modal('<h1>Berater</h1><p>Keine Beraterdaten vorhanden.</p>'); return; }
   const a = adv.find(x => x.id === id) || adv[0];
   const sec = s => {
     let body = '';
     if (s.text) body += `<p>${esc(s.text)}</p>`;
     if (s.bars) body += bars(s.bars.map(b => ({ label: b.label, v: b.v, nat: b.nat, color: b.color || a.color, txt: b.txt })), { unit: s.unit });
     if (s.table) body += `<div class="tablewrap" style="max-height:340px"><table class="t"><thead><tr>${s.table.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r => `<tr ${r.go ? `class="clk" data-go="${r.go}"` : ''}>${r.c.map(v => `<td class="${typeof v === 'number' ? 'n' : ''}">${typeof v === 'number' ? fmt(v) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return `<div class="card"><div class="ctitle">${esc(s.title)}</div>${body}${s.source ? `<div class="src">Source: ${esc(s.source)}</div>` : ''}</div>`;
+    return `<div class="card"><div class="ctitle">${esc(s.title)}</div>${body}${s.source ? `<div class="src">Quelle: ${esc(s.source)}</div>` : ''}</div>`;
   };
-  modal(`<h1>Advisors</h1><div class="adv-tabs">${adv.map(x => `<button class="${x.id === a.id ? 'active' : ''}" data-a="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>
+  modal(`<h1>Berater</h1><div class="adv-tabs">${adv.map(x => `<button class="${x.id === a.id ? 'active' : ''}" data-a="${x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>
     <h2>${a.icon} ${esc(a.name)}</h2><div class="quote">“${esc(a.quote)}”</div>
-    ${a.lens ? `<button id="adv-lens">Show ${esc(a.lens_name || 'lens')} on map</button>` : ''}
+    ${a.lens ? `<button id="adv-lens">Ansicht «${esc(a.lens_name || 'Ansicht')}» auf Karte zeigen</button>` : ''}
     <div class="grid2" style="margin-top:10px">${a.sections.map(sec).join('')}</div>`);
   $$('[data-a]').forEach(b => b.onclick = () => openAdvisors(b.dataset.a));
   $$('[data-go]').forEach(tr => tr.onclick = () => { const go = tr.dataset.go; if (/^\d+$/.test(go)) openCity(+go); });
@@ -674,14 +674,14 @@ function openExplorer() {
   const fields = S.muniFields.filter(f => f.num);
   const opt = (sel) => fields.map(f => `<option value="${f.key}" ${f.key === sel ? 'selected' : ''}>${esc(f.group)} · ${esc(f.label)}</option>`).join('');
   const st = S.exp ||= { x: fields.find(f => f.key === 'pop_density')?.key || fields[0].key, y: fields.find(f => f.key === 'net_income_per_taxpayer')?.key || fields[1].key, c: 'canton', logx: true, logy: false, canton: '', sort: 'pop', desc: true, q: '' };
-  modal(`<h1>Explorer</h1><div class="sub">Any statistic for all ${S.munis.length} municipalities. Click a dot or a row to open its City View. Fields: ${fields.length}.</div>
+  modal(`<h1>Explorer</h1><div class="sub">Jede Statistik für alle ${S.munis.length.toLocaleString('de-CH')} Gemeinden. Punkt oder Zeile anklicken, um die Stadtansicht zu öffnen. Felder: ${fields.length}.</div>
   <div class="explorer-controls">
-    <label>X <select id="ex-x">${opt(st.x)}</select></label><label><input type="checkbox" id="ex-lx" ${st.logx ? 'checked' : ''}> log</label>
-    <label>Y <select id="ex-y">${opt(st.y)}</select></label><label><input type="checkbox" id="ex-ly" ${st.logy ? 'checked' : ''}> log</label>
-    <label>Colour <select id="ex-c"><option value="canton">Canton</option><option value="lang" ${st.c === 'lang' ? 'selected' : ''}>Language</option></select></label>
-    <label>Canton <select id="ex-k"><option value="">All</option>${S.cantons.map(c => `<option ${st.canton === c.canton ? 'selected' : ''}>${c.canton}</option>`).join('')}</select></label>
-    <input id="ex-q" placeholder="filter name…" value="${esc(st.q)}">
-    <button id="ex-lens">Map the X field</button> <button id="ex-csv">Download CSV</button>
+    <label>X <select id="ex-x">${opt(st.x)}</select></label><label><input type="checkbox" id="ex-lx" ${st.logx ? 'checked' : ''}> log.</label>
+    <label>Y <select id="ex-y">${opt(st.y)}</select></label><label><input type="checkbox" id="ex-ly" ${st.logy ? 'checked' : ''}> log.</label>
+    <label>Farbe <select id="ex-c"><option value="canton">Kanton</option><option value="lang" ${st.c === 'lang' ? 'selected' : ''}>Sprache</option></select></label>
+    <label>Kanton <select id="ex-k"><option value="">Alle</option>${S.cantons.map(c => `<option ${st.canton === c.canton ? 'selected' : ''}>${c.canton}</option>`).join('')}</select></label>
+    <input id="ex-q" placeholder="Name filtern…" value="${esc(st.q)}">
+    <button id="ex-lens">X-Feld auf Karte zeigen</button> <button id="ex-csv">CSV herunterladen</button>
   </div>
   <canvas id="scatter"></canvas><div id="ex-stats" class="sub"></div>
   <div class="tablewrap"><table class="t" id="ex-table"></table></div>`);
@@ -725,14 +725,14 @@ function drawScatter(st) {
   // correlation
   const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
   let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < n; k++) { sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; syy += (ys[k] - my) ** 2; }
-  $('#ex-stats').textContent = `${n} municipalities · Pearson r = ${(sxy / Math.sqrt(sxx * syy)).toFixed(2)}${st.logx || st.logy ? ' (on log scale where ticked)' : ''}`;
+  $('#ex-stats').textContent = `${n.toLocaleString('de-CH')} Gemeinden · Pearson r = ${(sxy / Math.sqrt(sxx * syy)).toFixed(2)}${st.logx || st.logy ? ' (wo angekreuzt auf logarithmischer Skala)' : ''}`;
   c.onclick = e => { const r = c.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 12; for (const p of pts) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = p[2]; } } if (best) openCity(best.bfs_nr); };
   c.onmousemove = e => { const r = c.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 10; for (const p of pts) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = p[2]; } } c.title = best ? `${best.name} (${best.canton}): ${fmt(best[st.x], fx.unit)} / ${fmt(best[st.y], fy.unit)}` : ''; };
 }
 function drawTable(st) {
   const cols = ['name', 'canton', 'pop', st.x, st.y].filter((v, i, a) => a.indexOf(v) === i);
   const rows = exRows(st).sort((a, b) => { const va = a[st.sort], vb = b[st.sort]; const r = typeof va === 'string' ? String(va).localeCompare(vb) : (va ?? -Infinity) - (vb ?? -Infinity); return st.desc ? -r : r; }).slice(0, 400);
-  const lab = k => k === 'name' ? 'Municipality' : k === 'canton' ? 'Canton' : (S.muniFields.find(f => f.key === k)?.label || k);
+  const lab = k => k === 'name' ? 'Gemeinde' : k === 'canton' ? 'Kanton' : (S.muniFields.find(f => f.key === k)?.label || k);
   $('#ex-table').innerHTML = `<thead><tr>${cols.map(k => `<th data-s="${k}">${esc(lab(k))}${st.sort === k ? (st.desc ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(m => `<tr class="clk" data-b="${m.bfs_nr}">${cols.map(k => `<td class="${typeof m[k] === 'number' ? 'n' : ''}">${typeof m[k] === 'number' ? fmt(m[k], S.muniFields.find(f => f.key === k)?.unit) : esc(m[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $$('#ex-table th').forEach(th => th.onclick = () => { if (st.sort === th.dataset.s) st.desc = !st.desc; else { st.sort = th.dataset.s; st.desc = true; } drawTable(st); });
   $$('#ex-table tr[data-b]').forEach(tr => tr.onclick = () => openCity(+tr.dataset.b));
@@ -740,7 +740,7 @@ function drawTable(st) {
 function downloadCSV() {
   const f = S.muniFields; const head = ['bfs_nr', 'name', 'canton', ...f.map(x => x.key)];
   const lines = [head.join(',')].concat(S.munis.map(m => head.map(k => { const v = m[k]; return typeof v === 'string' ? '"' + v.replace(/"/g, '""') + '"' : (v ?? ''); }).join(',')));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'swissciv_municipalities.csv'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'swissciv_gemeinden.csv'; a.click();
 }
 // map an arbitrary municipality field as a lens
 function mapMuniField(key) {
@@ -748,7 +748,7 @@ function mapMuniField(key) {
   if (!S.hex.cols[lk]) {
     const arr = new Array(S.N); for (let i = 0; i < S.N; i++) { const m = S.muniBy.get(S.hex.cols.muni[i]); arr[i] = m ? m[key] ?? null : null; }
     S.hex.cols[lk] = arr;
-    const L = { key: lk, name: f.label, group: 'Explorer', type: 'num', unit: f.unit, palette: 'viridis', desc: (f.desc || '') + ' (municipality value on each of its tiles)', log: false };
+    const L = { key: lk, name: f.label, group: 'Explorer', type: 'num', unit: f.unit, palette: 'viridis', desc: (f.desc || '') + ' (Gemeindewert auf jedem ihrer Felder)', log: false };
     const vals = arr.filter(Number.isFinite); const pos = vals.filter(v => v > 0);
     const sk = vals.length ? skew(vals) : 0; if (sk > 2 && pos.length > vals.length * 0.9) { L.log = true; L.floor = Math.min(...pos); }
     S.lenses.push(L); prepLenses(); buildLensUI();
@@ -759,23 +759,23 @@ function skew(a) { const n = a.length, m = a.reduce((x, y) => x + y, 0) / n; let
 
 // ---------- help / sources ----------
 function openHelp() {
-  modal(`<h1>SwissCiv</h1><div class="sub">Switzerland as a Civilization map, built from ${S.sources.length} public datasets, all placed on one grid of ${S.N.toLocaleString()} hexes (each ${S.meta.hex_km2.toFixed(1)} km²).</div>
-  <h2>How real data becomes Civ language</h2>
+  modal(`<h1>SwissCiv</h1><div class="sub">Die Schweiz als Civilization-Karte, gebaut aus ${S.sources.length} öffentlichen Datensätzen, alle auf einem Raster aus ${S.N.toLocaleString('de-CH')} Hexfeldern (je ${S.meta.hex_km2.toFixed(1)} km²).</div>
+  <h2>Wie aus echten Daten Civ-Sprache wird</h2>
   <div class="grid2">${(S.meta.rules || []).map(r => `<div class="card"><div class="ctitle">${esc(r.title)}</div><div class="why">${esc(r.text)}</div></div>`).join('')}</div>
-  <h2>Data sources</h2>
-  <table class="t"><thead><tr><th>Dataset</th><th>Publisher</th><th>Year</th><th>Unit</th><th>Licence</th></tr></thead><tbody>
+  <h2>Datenquellen</h2>
+  <table class="t"><thead><tr><th>Datensatz</th><th>Herausgeber</th><th>Jahr</th><th>Einheit</th><th>Lizenz</th></tr></thead><tbody>
   ${S.sources.map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td>${esc(s.year ?? '')}</td><td>${esc(s.unit ?? '')}</td><td class="sub">${esc(s.license ?? '')}</td></tr>`).join('')}</tbody></table>
-  <h2>The living map</h2><p class="sub">Traffic follows real networks: trains on the federal rail network (more trains on lines whose stations carry more SBB passengers), trams in Zürich, Basel, Bern and Geneva, boats between the ${A.data?.boats.length ?? 0} lake links of the public-transport boat stops, gondolas on ${A.data?.cables.length ?? 0} federally licensed cable cars, and planes from Zürich, Geneva and Basel (one drawn per six flights, scaled to 2025 passengers). Clouds drift west to east and are thicker where precipitation is higher; steam rises from the Gösgen and Leibstadt cooling towers; at night inhabited tiles glow by population. ${Object.values(A.data?.notes || {}).join(' ')} Time runs 1 day = ${DAY_SECONDS} s at 1×; vehicle speeds are cinematic, not real time.</p>
-  <h2>Caveats</h2><ul>${(S.meta.caveats || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-  <p class="sub">Built ${esc(S.meta.generated)}. Keyboard: Esc closes panels. URL keeps the lens (?lens=…).</p>`);
+  <h2>Die lebendige Karte</h2><p class="sub">Der Verkehr folgt den realen Netzen: Züge auf dem Bahnnetz des Bundes (mehr Züge auf Strecken, deren Bahnhöfe mehr SBB-Fahrgäste zählen), Trams in Zürich, Basel, Bern und Genf, Schiffe auf den ${A.data?.boats.length ?? 0} Seeverbindungen zwischen den Schiffstationen des öffentlichen Verkehrs, Gondeln an ${A.data?.cables.length ?? 0} vom Bund konzessionierten Seilbahnen und Flugzeuge ab Zürich, Genf und Basel (eines pro sechs Flüge, skaliert auf die Passagierzahlen 2025). Wolken ziehen von West nach Ost und sind dichter, wo mehr Niederschlag fällt; über den Kühltürmen von Gösgen und Leibstadt steigt Dampf auf; nachts leuchten bewohnte Felder je nach Bevölkerung. ${Object.values(A.data?.notes || {}).join(' ')} Zeitraffer: 1 Tag = ${DAY_SECONDS} s bei 1×; die Fahrzeuggeschwindigkeiten sind filmisch, nicht in Echtzeit.</p>
+  <h2>Einschränkungen</h2><ul>${(S.meta.caveats || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+  <p class="sub">Erstellt ${esc(S.meta.generated)}. Tastatur: Esc schliesst Fenster. Die URL merkt sich die Ansicht (?lens=…).</p>`);
 }
 
 // ---------- top bar ----------
 function renderTop() {
   const n = S.meta.national || {};
   $('#yields').innerHTML = [
-    ['pop', fmt(n.pop), 'Residents (STATPOP)'], ['jobs', fmt(n.jobs), 'Jobs (STATENT)'], ['gold', n.gdp_mchf ? fmt(n.gdp_mchf * 1e6) + ' CHF' : '—', 'GDP'],
-    ['food', fmt(n.food), 'Total Food yield'], ['prod', fmt(n.prod), 'Total Production'], ['sci', fmt(n.sci), 'Total Science'], ['cult', fmt(n.cult), 'Total Culture'], ['faith', fmt(n.faith), 'Total Faith']]
+    ['pop', fmt(n.pop), 'Einwohner (STATPOP)'], ['jobs', fmt(n.jobs), 'Arbeitsplätze (STATENT)'], ['gold', n.gdp_mchf ? fmt(n.gdp_mchf * 1e6) + ' CHF' : '—', 'BIP'],
+    ['food', fmt(n.food), 'Nahrung gesamt'], ['prod', fmt(n.prod), 'Produktion gesamt'], ['sci', fmt(n.sci), 'Wissenschaft gesamt'], ['cult', fmt(n.cult), 'Kultur gesamt'], ['faith', fmt(n.faith), 'Glaube gesamt']]
     .map(([k, v, t]) => `<span class="y" title="${t}" style="color:${YCOL[k] || 'inherit'}">${ICON[k]} <b>${v}</b></span>`).join('');
 }
 
@@ -1051,7 +1051,8 @@ function updateClock() {
 }
 function buildClock() {
   $('#ck-play').textContent = A.on ? '⏸' : '▶';
-  $('#ck-play').onclick = () => { A.on = !A.on; $('#ck-play').textContent = A.on ? '⏸' : '▶'; };
+  $('#ck-play').title = A.on ? 'Animation anhalten' : 'Animation fortsetzen';
+  $('#ck-play').onclick = () => { A.on = !A.on; $('#ck-play').textContent = A.on ? '⏸' : '▶'; $('#ck-play').title = A.on ? 'Animation anhalten' : 'Animation fortsetzen'; };
   $('#ck-slider').oninput = e => { A.hour = +e.target.value; clockShown = ''; };
   $('#ck-speed').onchange = e => { A.speed = +e.target.value; };
 }
@@ -1066,7 +1067,7 @@ function startTour() {
     const s = stops[k]; setLens(S.allLenses.some(L => L.key === s.lens) ? s.lens : 'terrain');
     if (s.scale) flyTo(s.E, s.N, s.scale); else flyTo(2660000, 1185000, Math.min(S.W / 370000, S.H / 235000) * 0.95);
     box.innerHTML = `<div class="tt-sub">${k + 1} / ${stops.length}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-      <div style="display:flex;gap:6px">${k ? '<button id="tour-prev">◀</button>' : ''}${s.city ? '<button id="tour-city">City View</button>' : ''}<button id="tour-next">${k < stops.length - 1 ? 'Next ▶' : 'Finish'}</button><button id="tour-x">✕</button></div>`;
+      <div style="display:flex;gap:6px">${k ? '<button id="tour-prev">◀ Zurück</button>' : ''}${s.city ? '<button id="tour-city">Stadtansicht</button>' : ''}<button id="tour-next">${k < stops.length - 1 ? 'Weiter ▶' : 'Beenden'}</button><button id="tour-x" title="Rundgang schliessen" aria-label="Rundgang schliessen">✕</button></div>`;
     $('#tour-next').onclick = () => { if (k < stops.length - 1) { k++; show(); } else box.remove(); };
     if (k) $('#tour-prev').onclick = () => { k--; show(); };
     if (s.city) $('#tour-city').onclick = () => openCity(s.city);
@@ -1077,7 +1078,7 @@ function startTour() {
 
 // ---------- boot ----------
 async function boot() {
-  try { await load(); } catch (e) { $('#loading').textContent = 'Failed to load data: ' + e.message; throw e; }
+  try { await load(); } catch (e) { $('#loading').textContent = 'Daten konnten nicht geladen werden: ' + e.message; throw e; }
   buildLensUI(); buildSearch(); renderTop();
   initAnim(await getJSON('anim.json').catch(() => null)); buildClock();
   for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; draw(); }; }

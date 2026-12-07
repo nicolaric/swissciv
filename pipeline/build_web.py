@@ -39,7 +39,88 @@ CAPITALS = {"ZH": "Zürich", "BE": "Bern", "LU": "Luzern", "UR": "Altdorf (UR)",
             "GL": "Glarus", "ZG": "Zug", "FR": "Fribourg", "SO": "Solothurn", "BS": "Basel", "BL": "Liestal", "SH": "Schaffhausen",
             "AR": "Herisau", "AI": "Appenzell", "SG": "St. Gallen", "GR": "Chur", "AG": "Aarau", "TG": "Frauenfeld", "TI": "Bellinzona",
             "VD": "Lausanne", "VS": "Sion", "NE": "Neuchâtel", "GE": "Genève", "JU": "Delémont"}
-LANG_LABEL = {"de": "German-speaking", "fr": "French-speaking", "it": "Italian-speaking", "rm": "Romansh-speaking"}
+LANG_LABEL = {"de": "Deutschsprachig", "fr": "Französischsprachig", "it": "Italienischsprachig", "rm": "Rätoromanischsprachig"}
+LANG_NAME = {"de": "Deutsch", "fr": "Französisch", "it": "Italienisch", "rm": "Rätoromanisch"}
+# All display text is German (Swiss Standard German: "ss", never "ß"); see docs/GLOSSAR_DE.md.
+PARTY_DE = {"GPS": "Grüne", "other": "Übrige"}
+# Short German titles for the lens list; the full official title (votes_index.title_de) goes into the description.
+VOTE_SHORT_DE = {
+    5470: "«Gegen den Bau von Minaretten»", 5800: "«Gegen Masseneinwanderung»", 6010: "«Für ein bedingungsloses Grundeinkommen»",
+    6120: "Energiegesetz (EnG)", 6310: "Begrenzungsinitiative", 6350: "Beschaffung neuer Kampfflugzeuge", 6440: "CO2-Gesetz",
+    6500: "Covid-19-Gesetz (Änderung)", 6600: "AHV 21", 6650: "13. AHV-Rente", 6360: "Konzernverantwortungsinitiative",
+}
+UNI_TYPE_DE = {"cantonal_university": "Kantonale Universität", "federal_institute_of_technology": "Eidgenössische Technische Hochschule",
+               "university_of_applied_sciences": "Fachhochschule", "university_of_teacher_education": "Pädagogische Hochschule",
+               "university_institute": "Universitäres Institut"}
+AIRPORT_CAT_DE = {"national airport": "Landesflughafen", "regional airport": "Regionalflugplatz", "military air base": "Militärflugplatz",
+                  "airfield (civil/military)": "Flugplatz (zivil/militärisch)", "military airfield (inactive jets) / civil": "Militärflugplatz (ohne Jetbetrieb) / zivil",
+                  "military air base (helicopters)": "Militärflugplatz (Helikopter)"}
+MIL_TYPE_DE = {"firing_range": "Schiessplatz", "river_crossing_point": "Übersetzstelle", "exercise_area": "Übungsplatz",
+               "training_area_waffenplatz": "Waffenplatz", "training_area": "Waffenplatz", "logistics_centre": "Logistikcenter", "air_base": "Militärflugplatz",
+               "recruitment_centre": "Rekrutierungszentrum", "special_facility": "Spezialanlage"}
+IO_TYPE_DE = {"IGO": "Zwischenstaatliche Organisation", "UN agency": "UNO-Sonderorganisation", "quasi-IO": "Quasi-internationale Organisation",
+              "UN": "UNO", "UN-related": "UNO-nahe Organisation", "federal_capital": "Bundessitz"}
+IO_NAME_DE = {
+    "United Nations Office at Geneva (Palais des Nations)": "Büro der Vereinten Nationen in Genf (Palais des Nations)",
+    "International Labour Organization": "Internationale Arbeitsorganisation", "World Health Organization": "Weltgesundheitsorganisation",
+    "International Telecommunication Union": "Internationale Fernmeldeunion", "World Meteorological Organization": "Weltorganisation für Meteorologie",
+    "World Intellectual Property Organization": "Weltorganisation für geistiges Eigentum",
+    "International Union for the Protection of New Varieties of Plants": "Internationaler Verband zum Schutz von Pflanzenzüchtungen",
+    "International Bureau of Education (UNESCO)": "Internationales Erziehungsbüro (UNESCO)", "World Trade Organization": "Welthandelsorganisation",
+    "European Organization for Nuclear Research": "Europäische Organisation für Kernforschung", "European Free Trade Association": "Europäische Freihandelsassoziation",
+    "International Organization for Migration": "Internationale Organisation für Migration", "Inter-Parliamentary Union": "Interparlamentarische Union",
+    "International Civil Defence Organisation": "Internationale Zivilschutzorganisation", "South Centre": "Südzentrum (South Centre)",
+    "Global Fund to Fight AIDS, Tuberculosis and Malaria": "Globaler Fonds zur Bekämpfung von Aids, Tuberkulose und Malaria",
+    "Gavi, the Vaccine Alliance": "Gavi, die Impfallianz", "International Committee of the Red Cross": "Internationales Komitee vom Roten Kreuz",
+    "International Federation of Red Cross and Red Crescent Societies": "Internationale Föderation der Rotkreuz- und Rothalbmondgesellschaften",
+    "Federal Palace (Swiss parliament and government)": "Bundeshaus (Parlament und Regierung)",
+}
+HYD_TYPE_DE = {"run-of-river": "Laufkraftwerk", "storage": "Speicherkraftwerk", "pumped storage (mixed)": "Pumpspeicherkraftwerk (gemischt)",
+               "pure pumped storage": "reines Pumpspeicherkraftwerk"}
+UNESCO_TYPE_DE = {"cultural": "Kulturerbe", "natural": "Naturerbe"}
+UNESCO_NAME_DE = {  # official German names (BAK / UNESCO-Kommission)
+    "Abbey of St Gall": "Stiftsbezirk St. Gallen", "Benedictine Convent of St John at Müstair": "Benediktinerinnenkloster St. Johann in Müstair",
+    "La Chaux-de-Fonds / Le Locle, Watchmaking Town Planning": "La Chaux-de-Fonds / Le Locle, Stadtlandschaft Uhrenindustrie",
+    "Lavaux, Vineyard Terraces": "Lavaux, Weinbergterrassen", "Old City of Berne": "Altstadt von Bern",
+    "Prehistoric Pile Dwellings around the Alps": "Prähistorische Pfahlbauten um die Alpen",
+    "Rhaetian Railway in the Albula / Bernina Landscapes": "Rhätische Bahn in der Landschaft Albula/Bernina",
+    "The Architectural Work of Le Corbusier, an Outstanding Contribution to the Modern Movement": "Das architektonische Werk von Le Corbusier",
+    "Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona": "Drei Burgen sowie Wehrmauern und Befestigungen von Bellinzona",
+    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe": "Alte Buchenwälder und Buchenurwälder der Karpaten und anderer Regionen Europas",
+    "Monte San Giorgio": "Monte San Giorgio", "Swiss Alps Jungfrau-Aletsch": "Schweizer Alpen Jungfrau-Aletsch",
+    "Swiss Tectonic Arena Sardona": "Tektonikarena Sardona",
+}
+TUNNEL_NAME_DE = {
+    "Gotthard Base Tunnel": "Gotthard-Basistunnel", "Lötschberg Base Tunnel": "Lötschberg-Basistunnel", "Ceneri Base Tunnel": "Ceneri-Basistunnel",
+    "Gotthard Rail Tunnel (summit)": "Gotthard-Scheiteltunnel (Bahn)", "Simplon Tunnel": "Simplontunnel", "Lötschberg Tunnel (summit)": "Lötschberg-Scheiteltunnel",
+    "Furka Base Tunnel": "Furka-Basistunnel", "Vereina Tunnel": "Vereinatunnel", "Albula Tunnel": "Albulatunnel",
+    "Gotthard Road Tunnel": "Gotthard-Strassentunnel", "San Bernardino Tunnel": "San-Bernardino-Tunnel", "Great St Bernard Tunnel": "Grosser-St.-Bernhard-Tunnel",
+}
+KGS_CAT_DE = {"other": "Übrige", "faith": "Sakralbauten", "castle": "Burgen & Schlösser", "archaeology": "Archäologie", "museum_collection": "Museen & Sammlungen"}
+POWER_CAT_DE = {"hydro": "Wasserkraft", "other_renewable": "Übrige erneuerbare", "fossil": "Fossil", "nuclear": "Kernenergie"}
+AC_COL_DE = {"crossing": "Übergang", "mode": "Verkehrsträger", "location": "Standort", "heavy_goods_vehicles_2024": "Lastwagen 2024",
+             "heavy_goods_vehicles_2025": "Lastwagen 2025", "rail_net_tonnes_2024": "Bahn Netto-t 2024", "rail_wagonload_tonnes_2024": "Wagenladungsverkehr t 2024",
+             "rail_combined_tonnes_2024": "Kombinierter Verkehr t 2024", "rail_rolling_highway_tonnes_2024": "Rollende Landstrasse t 2024",
+             "rail_net_tonnes_2025": "Bahn Netto-t 2025"}
+AC_NAME_DE = {"Gotthard (road)": "Gotthard (Strasse)", "San Bernardino (road)": "San Bernardino (Strasse)", "Simplon (road)": "Simplon (Strasse)",
+              "Great St Bernard (road)": "Grosser St. Bernhard (Strasse)", "Gotthard axis (rail)": "Gotthardachse (Bahn)",
+              "Lötschberg-Simplon axis (rail)": "Lötschberg-Simplon-Achse (Bahn)"}
+AC_MODE_DE = {"road": "Strasse", "rail": "Bahn"}
+
+
+LAKE_NAME_DE = {"Lac Léman": "Genfersee", "Lac de Neuchâtel": "Neuenburgersee", "Lago di Lugano": "Luganersee", "Lac de la Gruyère": "Greyerzersee",
+                "Lac de Morat": "Murtensee", "Lac de Bienne": "Bielersee"}
+
+
+def ord_de(n, adj):
+    """German ordinal adjective: ord_de(1, 'höchster') -> 'Höchster', ord_de(3, 'höchster') -> 'Dritthöchster'."""
+    pre = {1: "", 2: "Zweit", 3: "Dritt", 4: "Viert", 5: "Fünft", 6: "Sechst", 7: "Siebt", 8: "Acht", 9: "Neunt", 10: "Zehnt"}.get(n)
+    return adj[:1].upper() + adj[1:] if pre == "" else (pre + adj if pre else f"{n}.-{adj}")
+
+
+def nf(x, d=0):
+    """Swiss number format: 1’234’567.8 (apostrophe U+2019 as thousands separator)."""
+    return f"{x:,.{d}f}".replace(",", "’")
 
 
 def log(*a):
@@ -173,17 +254,17 @@ log("arealstatistik…")
 ar = pd.read_parquet(P / "arealstatistik.parquet", columns=["E", "N", "AS_72"])
 ix = to_hex(ar.E + 50, ar.N + 50)
 LC_GROUPS = [
-    ("Buildings & roads", "#b8a99a", list(range(1, 24)) + [26, 27, 29, 30, 34, 35, 36]),
-    ("Arable land", "#d9c36a", [40, 41]),
-    ("Meadows & pastures", "#86b95b", [42, 43, 44]),
-    ("Alpine pastures", "#a7a86e", [45, 46, 47, 48, 49]),
-    ("Orchards & vines", "#9c4a8a", [37, 38, 39]),
-    ("Forest", "#2f6a2a", list(range(50, 61))),
-    ("Water", "#3f86c4", [61, 62, 63]),
-    ("Wetland", "#4e9a8a", [67]),
-    ("Rock & scree", "#8a8580", [64, 65, 66, 68, 69, 70, 71]),
-    ("Glacier & firn", "#dbeef7", [72]),
-    ("Parks, sport, quarries", "#7aa07a", [24, 25, 28, 31, 32, 33]),
+    ("Gebäude & Strassen", "#b8a99a", list(range(1, 24)) + [26, 27, 29, 30, 34, 35, 36]),
+    ("Ackerland", "#d9c36a", [40, 41]),
+    ("Wiesen & Weiden", "#86b95b", [42, 43, 44]),
+    ("Alpweiden", "#a7a86e", [45, 46, 47, 48, 49]),
+    ("Obstanlagen & Reben", "#9c4a8a", [37, 38, 39]),
+    ("Wald", "#2f6a2a", list(range(50, 61))),
+    ("Gewässer", "#3f86c4", [61, 62, 63]),
+    ("Feuchtgebiete", "#4e9a8a", [67]),
+    ("Fels & Geröll", "#8a8580", [64, 65, 66, 68, 69, 70, 71]),
+    ("Gletscher & Firn", "#dbeef7", [72]),
+    ("Parks, Sport, Abbau", "#7aa07a", [24, 25, 28, 31, 32, 33]),
 ]
 code2grp = {}
 for k, (_, _, codes) in enumerate(LC_GROUPS):
@@ -342,7 +423,7 @@ NG = noga.pivot_table(index="_c", columns="noga2", values="jobs", aggfunc="sum")
 NG.index.name = "bfs_nr"
 labels = pd.read_csv(P / "noga_labels.csv")
 noga_sec = dict(zip(labels.noga2, labels.noga_section))
-noga_lab = dict(zip(labels.noga2, labels.label_en))
+noga_lab = dict(zip(labels.noga2, labels.label_de))
 
 # derived
 M["pop_density"] = M["pop"] / M.area_km2
@@ -513,7 +594,7 @@ for i in np.where(t == 4)[0]:
         fish[i] = True
 for code, mask in [(7, timber), (5, fish), (0, wheat), (1, cattle_r), (3, cheese), (6, land & (S_orch >= 0.08)), (4, land & (S_quarry >= 0.03)), (2, land & (S_vine >= 0.06))]:
     res[mask] = code
-RES_NAMES = ["Wheat", "Cattle", "Wine", "Alpine Cheese", "Stone", "Fish", "Fruit", "Timber"]
+RES_NAMES = ["Weizen", "Rinder", "Wein", "Alpkäse", "Stein", "Fisch", "Obst", "Holz"]
 log("resources", {RES_NAMES[k]: int((res == k).sum()) for k in range(8)})
 
 # why-text for each tile (short)
@@ -521,19 +602,19 @@ why = []
 for i in range(NH):
     parts = []
     if t[i] == 6:
-        parts.append(f"Mountains: mean {elev[i]:.0f} m, rock+ice {100*(S_rock[i]+S_glac[i]):.0f}%")
+        parts.append(f"Gebirge: mittlere Höhe {nf(elev[i])} m, Fels+Eis {100*(S_rock[i]+S_glac[i]):.0f}%")
     if res[i] == 2:
-        parts.append(f"Wine: vineyards cover {100*S_vine[i]:.0f}% of sample points")
+        parts.append(f"Wein: Reben auf {100*S_vine[i]:.0f}% der Stichprobenpunkte")
     if res[i] == 3:
-        parts.append(f"Alpine Cheese: {100*S_alp[i]:.0f}% alpine pastures at {elev[i]:.0f} m")
+        parts.append(f"Alpkäse: {100*S_alp[i]:.0f}% Alpweiden auf {nf(elev[i])} m")
     if res[i] == 1:
-        parts.append(f"Cattle: ~{H.cattle_est[i]:.0f} cattle estimated on this tile (top 10%)")
+        parts.append(f"Rinder: geschätzt ~{nf(H.cattle_est[i])} Rinder auf diesem Feld (oberste 10%)")
     if gold[i] >= 6:
-        parts.append(f"Gold: ≈{H.gdp_mchf[i]:,.0f} M CHF of GDP produced here")
+        parts.append(f"Gold: ≈{nf(H.gdp_mchf[i])} Mio. CHF BIP werden hier erwirtschaftet")
     if sci[i] >= 5:
-        parts.append(f"Science: {H.jobs_n72_research_development[i]:.0f} R&D jobs, {H.students[i]:.0f} students")
+        parts.append(f"Wissenschaft: {nf(H.jobs_n72_research_development[i])} F&E-Arbeitsplätze, {nf(H.students[i])} Studierende")
     if river_flag[i] and river_name[i]:
-        parts.append(f"River: {river_name[i]}")
+        parts.append(f"Fluss: {river_name[i]}")
     why.append("; ".join(parts))
 
 # ---------------------------------------------------------------- lenses
@@ -559,66 +640,73 @@ def add_cat(key, name, group, values, cats, desc="", source="", icon=""):
     LENSES.append(dict(key=key, name=name, group=group, type="cat", cats=cats, desc=desc, source=source, icon=icon))
 
 civ_cats = [dict(v=i, label=f"{c} · {CAPITALS[c].replace(' (UR)','')}", color=CIV_COL[c][0]) for i, c in enumerate(CANTONS)]
-add_cat("canton", "Civilizations", "Political", grid.canton_i.tolist(), civ_cats, "The 26 cantons as civilizations (colour after the coat of arms).", "swisstopo swissBOUNDARIES3D", "🏳")
+add_cat("canton", "Zivilisationen", "Politik", grid.canton_i.tolist(), civ_cats, "Die 26 Kantone als Zivilisationen (Farbe nach dem Wappen).", "swisstopo swissBOUNDARIES3D", "🏳")
 lang_h = by_muni(M.main_language)
-add_cat("lang", "Language", "Political", list(lang_h), [dict(v=k, label=LANG_LABEL[k], color=c) for k, c in [("de", "#e0a040"), ("fr", "#4f8fe0"), ("it", "#4caf50"), ("rm", "#c0392b")]],
-        "Official language region of the municipality (BFS 2020).", "BFS language regions", "🗣")
+add_cat("lang", "Sprache", "Politik", list(lang_h), [dict(v=k, label=LANG_LABEL[k], color=c) for k, c in [("de", "#e0a040"), ("fr", "#4f8fe0"), ("it", "#4caf50"), ("rm", "#c0392b")]],
+        "Amtliche Sprachregion der Gemeinde (BFS 2020).", "BFS Sprachgebiete", "🗣")
 pc = {"SVP": "#2e7d32", "SP": "#e53935", "FDP": "#1e88e5", "Mitte": "#fb8c00", "GPS": "#7cb342", "GLP": "#c0ca33", "EVP": "#fdd835", "EDU": "#8d6e63", "Lega": "#5e35b1", "MCR": "#ffeb3b", "other": "#9e9e9e"}
 _pt = M[[f"nr23_{p}" for p in PARTIES[:-1]]]
 win = _pt.fillna(-1).idxmax(axis=1).str.replace("nr23_", "").where(_pt.notna().any(axis=1))
-add_cat("party", "Strongest party", "Political", list(by_muni(win)), [dict(v=k, label=k, color=c) for k, c in pc.items() if k != "other"],
-        "Party with the largest vote share in the 2023 National Council election, per municipality.", "BFS / voteinfo NRW 2023", "🗳")
-add_lens("svp", "SVP share 2023", "Political", by_muni(M.nr23_SVP), "%", "greens", desc="Swiss People's Party vote share, National Council 2023.", source="BFS / voteinfo")
-add_lens("sp", "SP share 2023", "Political", by_muni(M.nr23_SP), "%", "reds", desc="Social Democratic Party vote share, National Council 2023.", source="BFS / voteinfo")
-add_lens("turnout", "Turnout 2023", "Political", by_muni(M.nr23_turnout), "%", "blues", desc="National Council election turnout 2023.", source="BFS / voteinfo")
+add_cat("party", "Stärkste Partei", "Politik", list(by_muni(win)), [dict(v=k, label=PARTY_DE.get(k, k), color=c) for k, c in pc.items() if k != "other"],
+        "Partei mit dem grössten Wähleranteil bei den Nationalratswahlen 2023, pro Gemeinde.", "BFS / voteinfo NRW 2023", "🗳")
+add_lens("svp", "SVP-Anteil 2023", "Politik", by_muni(M.nr23_SVP), "%", "greens", desc="Wähleranteil der Schweizerischen Volkspartei, Nationalrat 2023.", source="BFS / voteinfo")
+add_lens("sp", "SP-Anteil 2023", "Politik", by_muni(M.nr23_SP), "%", "reds", desc="Wähleranteil der Sozialdemokratischen Partei, Nationalrat 2023.", source="BFS / voteinfo")
+add_lens("turnout", "Stimmbeteiligung 2023", "Politik", by_muni(M.nr23_turnout), "%", "blues", desc="Wahlbeteiligung bei den Nationalratswahlen 2023.", source="BFS / voteinfo")
+
+
+def vote_short(v):
+    return VOTE_SHORT_DE.get(int(v.vote_id), v.title_de)
+
+
 for _, v in vidx.iterrows():
     V = VOTES.get(v.vote_id)
     if V is None:
         continue
-    add_lens(f"vote_{v.vote_id}", f"Vote: {v.title_en} ({str(v.date)[:4]})", "Popular votes", by_muni(V.yes_pct), "%", "diverge", desc=f"Yes share per municipality. Switzerland: {v.yes_pct:.1f}% yes ({'accepted' if v.accepted else 'rejected'}).", source="Federal Chancellery / BFS voteinfo OGD", mn=20, mx_=80)
+    add_lens(f"vote_{v.vote_id}", f"Abstimmung: {vote_short(v)} ({str(v.date)[:4]})", "Volksabstimmungen", by_muni(V.yes_pct), "%", "diverge",
+             desc=f"{v.title_de}. Ja-Anteil pro Gemeinde. Schweiz: {v.yes_pct:.1f}% Ja ({'angenommen' if v.accepted else 'abgelehnt'}).", source="Bundeskanzlei / BFS voteinfo OGD", mn=20, mx_=80)
 
-add_lens("pop_density", "Population", "People", pop / HEX_KM2, "/km²", "magma", True, "Residents per km² (STATPOP 2025 hectare data summed per tile).", "BFS STATPOP 2025", floor=1, icon="👥", zero="skip")
-add_lens("foreign_pct", "Foreign nationals", "People", 100 * H.foreign / np.where(pop >= 30, pop, np.nan), "%", "purples", desc="Share of residents without Swiss citizenship (tiles with ≥30 residents).", source="BFS STATPOP 2025")
-add_lens("age65", "Seniors (65+)", "People", 100 * H.age_65p / np.where(pop >= 30, pop, np.nan), "%", "gold", desc="Share of residents aged 65 and over.", source="BFS STATPOP 2025")
-add_lens("youth", "Youth (0–19)", "People", 100 * H.age_0_19 / np.where(pop >= 30, pop, np.nan), "%", "greens", desc="Share of residents aged 0–19.", source="BFS STATPOP 2025")
-add_lens("degrees", "Degrees (tertiary)", "People", by_muni(M.tertiary_pct_district), "%", "blues", desc="Share of the 25+ population with a tertiary degree, by district (structural survey 2022–2024 pooled).", source="BFS structural survey", icon="🎓")
-add_lens("income", "Income", "Economy", by_muni(M.net_income_per_taxpayer), "CHF", "gold", True, "Mean net income per taxpayer, direct federal tax 2023 (municipality).", "ESTV direct federal tax statistics 2023", icon="💵")
-add_lens("millionaires", "Millionaires", "Economy", by_muni(M.millionaire_share_pct), "%", "gold", desc="Share of taxpayers with net income over 1 M CHF (ESTV 2023).", source="ESTV")
-add_lens("gdp", "Gold (GDP)", "Yields", H.gdp_mchf, "M CHF", "gold", True, f"GDP produced on the tile: cantonal GDP {GDP_YEAR} split by full-time-equivalent jobs (STATENT 2024).", "BFS cantonal GDP + STATENT", floor=0.5, icon="💰", zero="skip")
-add_lens("jobs", "Jobs", "Economy", H.jobs / HEX_KM2, "/km²", "magma", True, "Jobs per km² (STATENT 2024 hectare data).", "BFS STATENT 2024", floor=1, icon="💼", zero="skip")
-add_lens("industry", "Industry share", "Economy", 100 * H.jobs_s2 / np.where(H.jobs >= 50, H.jobs, np.nan), "%", "reds", desc="Share of jobs in the secondary sector (manufacturing, energy, construction).", source="BFS STATENT 2024", icon="🏭")
-add_lens("pharma", "Pharma jobs", "Economy", H.jobs_n21_pharma, "jobs", "purples", True, "Jobs in NOGA 21 (pharmaceuticals) per tile.", "BFS STATENT 2024", floor=1, icon="💊", zero="skip")
-add_lens("watches", "Watches & electronics", "Economy", H.jobs_n26_electronics_watches, "jobs", "gold", True, "Jobs in NOGA 26 (computer, electronic and optical products; includes watchmaking 26.52).", "BFS STATENT 2024", floor=1, icon="⌚", zero="skip")
-add_lens("finance", "Banking", "Economy", H.jobs_K_finance_insurance, "jobs", "greens", True, "Jobs in finance and insurance (NOGA K).", "BFS STATENT 2024", floor=1, icon="🏦", zero="skip")
-add_lens("vacancy", "Empty homes", "Economy", by_muni(M.vacancy_rate_pct), "%", "reds", desc="Vacant dwellings rate, 1 June 2026 (municipality).", source="BFS Leerwohnungszählung 2026", mx_=4)
-add_lens("unemployment", "Unemployment", "Economy", by_muni(M.unemployment_canton_pct), "%", "reds", desc="Registered unemployment rate 2025, canton average (SECO).", source="SECO via BFS")
-add_lens("tourism", "Tourism (hotel nights)", "Economy", by_muni(M.hotel_overnight_stays / M.area_km2) * np.where(pop > 0, 1, 1), "/km²", "purples", True, "Hotel overnight stays per km² of the municipality, 2025 (published for 186 tourist municipalities).", "BFS HESTA 2025", floor=1, icon="🏨", zero="skip")
-add_lens("food_y", "Food", "Yields", YIELDS["food"], "", "greens", desc="Food yield: terrain base + farmland/vine bonus (Arealstatistik).", icon="🌾", tile=False)
-add_lens("prod_y", "Production", "Yields", YIELDS["prod"], "", "reds", desc="Production: terrain + industrial jobs (log scale) + power plants ≥10/≥300 MW.", icon="⚙️", tile=False)
-add_lens("science", "Science", "Yields", sci_raw, "pts", "blues", True, "R&D jobs + ¼ education jobs + ⅕ of university students on the tile.", "STATENT 2024, BFS SHIS 2025/26", floor=1, icon="🧪", zero="skip")
-add_lens("culture", "Culture", "Yields", cult_raw, "pts", "purples", True, "3× national (A) + 0.7× regional (B) cultural property objects + arts jobs/60.", "BABS KGS inventory 2026, STATENT", floor=0.5, icon="🎭", zero="skip")
-add_lens("faith_pts", "Faith", "Yields", faith_raw, "pts", "gold", True, "Churches, monasteries and chapels in the cultural property inventory (A objects count 3×).", "BABS KGS inventory 2026", floor=0.5, icon="🙏", zero="skip")
-add_lens("catholic", "Catholic share", "People", by_muni(M.catholic_canton_pct), "%", "purples", desc="Roman Catholic share of the population 15+, by canton (structural survey 2024).", source="BFS")
-add_lens("energy", "Power plants", "Energy", H.power_mw, "MW", "gold", True, "Installed electrical capacity on the tile (all plants ≥1 MW and every non-solar plant), BFE register.", "BFE/SFOE power plant register", floor=0.5, icon="⚡", zero="skip")
-add_lens("solar", "Solar per resident", "Energy", by_muni(M.power_solar_kw / M["pop"] * 1000), "W/res.", "gold", True, "Installed photovoltaic capacity per resident (municipality).", "BFE/SFOE power plant register", floor=10)
-add_lens("hydro", "Hydropower", "Energy", H.hydro_gwh, "GWh/yr", "blues", True, "Expected annual production of hydropower plants >300 kW (WASTA).", "BFE WASTA 2025", floor=1, zero="skip")
-add_lens("rail", "Rail passengers", "Energy", H.rail_pax, "/day", "magma", True, "Average daily boarding+alighting passengers at SBB stations on the tile.", "SBB passenger frequency", floor=10, icon="🚆", zero="skip")
-add_lens("elev", "Elevation", "Land", elev, "m", "terrain", desc="Mean elevation (swissALTIregio, 100 m cells).", source="swisstopo swissALTIregio", icon="⛰")
-add_lens("rugged", "Ruggedness", "Land", elev_sd, "m", "magma", desc="Standard deviation of elevation within the tile.", source="swisstopo")
-add_lens("forest", "Forest cover", "Land", 100 * S_forest, "%", "greens", desc="Forest share of Arealstatistik sample points.", source="BFS Arealstatistik")
-add_lens("glacier", "Glaciers", "Land", 100 * S_glac, "%", "blues", desc="Glacier and firn share of sample points.", source="BFS Arealstatistik")
-add_lens("farmland", "Farmland", "Land", 100 * S_agri, "%", "greens", desc="Arable land, meadows, orchards, vineyards and alpine pastures.", source="BFS Arealstatistik")
-add_lens("cattle", "Cattle", "Land", H.cattle_est / HEX_KM2, "/km²", "greens", True, "Municipal cattle count (2025 farm census) spread over its meadow and pasture points.", "BFS farm structure survey 2025", floor=1, icon="🐄", zero="skip")
-add_lens("temp", "Temperature", "Climate", H.temp_c, "°C", "temp", desc="Mean annual temperature 1991–2020: station means reduced to sea level, interpolated, then lapse rate −0.55 °C/100 m applied.", source="MeteoSwiss SwissMetNet (computed)", icon="🌡")
-add_lens("precip", "Precipitation", "Climate", H.precip_mm, "mm", "blues", desc="Annual precipitation 1991–2020, interpolated between stations.", source="MeteoSwiss SwissMetNet (computed)", icon="🌧")
-add_lens("sunshine", "Sunshine", "Climate", H.sunshine_h, "h", "gold", desc="Annual sunshine hours 1991–2020, interpolated between stations.", source="MeteoSwiss SwissMetNet (computed)", icon="☀")
-add_lens("quakes", "Earthquakes", "Disasters", H.quakes_15km, "events", "reds", True, "Earthquakes M≥2 since 1975 within 15 km.", "Swiss Seismological Service (SED)", floor=1, icon="🌋", zero="skip")
-add_lens("maxquake", "Largest quake", "Disasters", H.max_quake_25km, "M", "reds", desc="Largest known earthquake within 25 km (incl. historical ECOS-09, e.g. Basel 1356).", source="SED ECOS-09 + instrumental")
-add_lens("avalanche", "Avalanche deaths", "Disasters", H.avalanche_dead, "dead", "reds", True, "Avalanche fatalities since 1970/71 on the tile.", "SLF avalanche accidents (EnviDat)", floor=1, icon="🏔", zero="skip")
-add_lens("cable", "Cable cars & ski lifts", "Economy", H.cableways, "lines", "blues", desc="Federally licensed cable cars and chairlifts (valley stations) on the tile.", source="BAV cable car register 2025", icon="🚡", zero="skip")
-add_lens("castles", "Castles", "Culture", H.kgs_castles, "objects", "reds", desc="Castles, fortresses and ruins in the cultural property inventory.", source="BABS KGS inventory 2026", icon="🏰", zero="skip")
-add_lens("heritage", "Heritage (national)", "Culture", H.kgs_a, "objects", "purples", desc="Cultural property of national significance (A objects) on the tile.", source="BABS KGS inventory 2026", zero="skip")
-add_lens("military", "Military sites", "Political", H.military_sites, "sites", "reds", desc="Facilities in the Sectoral Plan for Military Infrastructure (air bases, training areas, firing ranges…).", source="VBS Sachplan Militär", zero="skip")
+add_lens("pop_density", "Bevölkerung", "Bevölkerung", pop / HEX_KM2, "/km²", "magma", True, "Einwohner pro km² (STATPOP-2025-Hektardaten pro Feld summiert).", "BFS STATPOP 2025", floor=1, icon="👥", zero="skip")
+add_lens("foreign_pct", "Ausländer", "Bevölkerung", 100 * H.foreign / np.where(pop >= 30, pop, np.nan), "%", "purples", desc="Anteil der Einwohner ohne Schweizer Bürgerrecht (Felder mit ≥30 Einwohnern).", source="BFS STATPOP 2025")
+add_lens("age65", "Senioren (65+)", "Bevölkerung", 100 * H.age_65p / np.where(pop >= 30, pop, np.nan), "%", "gold", desc="Anteil der Einwohner ab 65 Jahren.", source="BFS STATPOP 2025")
+add_lens("youth", "Jugend (0–19)", "Bevölkerung", 100 * H.age_0_19 / np.where(pop >= 30, pop, np.nan), "%", "greens", desc="Anteil der Einwohner im Alter von 0–19 Jahren.", source="BFS STATPOP 2025")
+add_lens("degrees", "Tertiärabschlüsse", "Bevölkerung", by_muni(M.tertiary_pct_district), "%", "blues", desc="Anteil der Bevölkerung ab 25 Jahren mit Tertiärabschluss, nach Verwaltungsbezirk (Strukturerhebung 2022–2024 kumuliert).", source="BFS Strukturerhebung", icon="🎓")
+add_lens("income", "Einkommen", "Wirtschaft", by_muni(M.net_income_per_taxpayer), "CHF", "gold", True, "Mittleres Reineinkommen pro steuerpflichtige Person, direkte Bundessteuer 2023 (Gemeinde).", "ESTV Statistik der direkten Bundessteuer 2023", icon="💵")
+add_lens("millionaires", "Millionäre", "Wirtschaft", by_muni(M.millionaire_share_pct), "%", "gold", desc="Anteil der Steuerpflichtigen mit über 1 Mio. CHF Reineinkommen (ESTV 2023).", source="ESTV")
+add_lens("gdp", "Gold (BIP)", "Erträge", H.gdp_mchf, "Mio. CHF", "gold", True, f"Auf dem Feld erwirtschaftetes BIP: kantonales BIP {GDP_YEAR}, aufgeteilt nach Vollzeitäquivalenten (STATENT 2024).", "BFS kantonales BIP + STATENT", floor=0.5, icon="💰", zero="skip")
+add_lens("jobs", "Arbeitsplätze", "Wirtschaft", H.jobs / HEX_KM2, "/km²", "magma", True, "Arbeitsplätze pro km² (STATENT-2024-Hektardaten).", "BFS STATENT 2024", floor=1, icon="💼", zero="skip")
+add_lens("industry", "Industrieanteil", "Wirtschaft", 100 * H.jobs_s2 / np.where(H.jobs >= 50, H.jobs, np.nan), "%", "reds", desc="Anteil der Arbeitsplätze im sekundären Sektor (Industrie, Energie, Bau).", source="BFS STATENT 2024", icon="🏭")
+add_lens("pharma", "Pharma-Arbeitsplätze", "Wirtschaft", H.jobs_n21_pharma, "Arbeitsplätze", "purples", True, "Arbeitsplätze in NOGA 21 (Herstellung von pharmazeutischen Erzeugnissen) pro Feld.", "BFS STATENT 2024", floor=1, icon="💊", zero="skip")
+add_lens("watches", "Uhren & Elektronik", "Wirtschaft", H.jobs_n26_electronics_watches, "Arbeitsplätze", "gold", True, "Arbeitsplätze in NOGA 26 (Datenverarbeitungsgeräte, elektronische und optische Erzeugnisse; inkl. Uhrenindustrie 26.52).", "BFS STATENT 2024", floor=1, icon="⌚", zero="skip")
+add_lens("finance", "Banken", "Wirtschaft", H.jobs_K_finance_insurance, "Arbeitsplätze", "greens", True, "Arbeitsplätze bei Finanz- und Versicherungsdienstleistungen (NOGA K).", "BFS STATENT 2024", floor=1, icon="🏦", zero="skip")
+add_lens("vacancy", "Leerwohnungen", "Wirtschaft", by_muni(M.vacancy_rate_pct), "%", "reds", desc="Leerwohnungsziffer am 1. Juni 2026 (Gemeinde).", source="BFS Leerwohnungszählung 2026", mx_=4)
+add_lens("unemployment", "Arbeitslosigkeit", "Wirtschaft", by_muni(M.unemployment_canton_pct), "%", "reds", desc="Registrierte Arbeitslosenquote 2025, Kantonsdurchschnitt (SECO).", source="SECO via BFS")
+add_lens("tourism", "Tourismus (Hotelnächte)", "Wirtschaft", by_muni(M.hotel_overnight_stays / M.area_km2) * np.where(pop > 0, 1, 1), "/km²", "purples", True, "Hotelübernachtungen pro km² Gemeindefläche, 2025 (publiziert für 186 Tourismusgemeinden).", "BFS HESTA 2025", floor=1, icon="🏨", zero="skip")
+add_lens("food_y", "Nahrung", "Erträge", YIELDS["food"], "", "greens", desc="Nahrungsertrag: Geländebasis + Bonus für Landwirtschaftsfläche und Reben (Arealstatistik).", icon="🌾", tile=False)
+add_lens("prod_y", "Produktion", "Erträge", YIELDS["prod"], "", "reds", desc="Produktion: Gelände + Industriearbeitsplätze (log. Skala) + Kraftwerke ≥10/≥300 MW.", icon="⚙️", tile=False)
+add_lens("science", "Wissenschaft", "Erträge", sci_raw, "Pkt.", "blues", True, "F&E-Arbeitsplätze + ¼ der Bildungsarbeitsplätze + ⅕ der Hochschulstudierenden auf dem Feld.", "STATENT 2024, BFS SHIS 2025/26", floor=1, icon="🧪", zero="skip")
+add_lens("culture", "Kultur", "Erträge", cult_raw, "Pkt.", "purples", True, "3× nationale (A) + 0.7× regionale (B) Kulturgüter + Kultur-Arbeitsplätze/60.", "BABS KGS-Inventar 2026, STATENT", floor=0.5, icon="🎭", zero="skip")
+add_lens("faith_pts", "Glaube", "Erträge", faith_raw, "Pkt.", "gold", True, "Kirchen, Klöster und Kapellen im Kulturgüterinventar (A-Objekte zählen 3×).", "BABS KGS-Inventar 2026", floor=0.5, icon="🙏", zero="skip")
+add_lens("catholic", "Katholikenanteil", "Bevölkerung", by_muni(M.catholic_canton_pct), "%", "purples", desc="Römisch-katholischer Anteil der Bevölkerung ab 15 Jahren, nach Kanton (Strukturerhebung 2024).", source="BFS")
+add_lens("energy", "Kraftwerke", "Energie", H.power_mw, "MW", "gold", True, "Installierte elektrische Leistung auf dem Feld (alle Anlagen ≥1 MW und alle Nicht-Solaranlagen), BFE-Register.", "BFE Kraftwerksregister", floor=0.5, icon="⚡", zero="skip")
+add_lens("solar", "Solarleistung pro Kopf", "Energie", by_muni(M.power_solar_kw / M["pop"] * 1000), "W/Einw.", "gold", True, "Installierte Photovoltaikleistung pro Einwohner (Gemeinde).", "BFE Kraftwerksregister", floor=10)
+add_lens("hydro", "Wasserkraft", "Energie", H.hydro_gwh, "GWh/Jahr", "blues", True, "Erwartete Jahresproduktion der Wasserkraftanlagen >300 kW (WASTA).", "BFE WASTA 2025", floor=1, zero="skip")
+add_lens("rail", "Bahnpassagiere", "Energie", H.rail_pax, "/Tag", "magma", True, "Durchschnittliche Ein- und Aussteigende pro Tag an SBB-Bahnhöfen auf dem Feld.", "SBB Passagierfrequenzen", floor=10, icon="🚆", zero="skip")
+add_lens("elev", "Höhe", "Land", elev, "m", "terrain", desc="Mittlere Höhe (swissALTIregio, 100-m-Zellen).", source="swisstopo swissALTIregio", icon="⛰")
+add_lens("rugged", "Zerklüftung", "Land", elev_sd, "m", "magma", desc="Standardabweichung der Höhe innerhalb des Feldes.", source="swisstopo")
+add_lens("forest", "Waldanteil", "Land", 100 * S_forest, "%", "greens", desc="Waldanteil der Stichprobenpunkte der Arealstatistik.", source="BFS Arealstatistik")
+add_lens("glacier", "Gletscher", "Land", 100 * S_glac, "%", "blues", desc="Anteil Gletscher und Firn an den Stichprobenpunkten.", source="BFS Arealstatistik")
+add_lens("farmland", "Landwirtschaftsfläche", "Land", 100 * S_agri, "%", "greens", desc="Ackerland, Wiesen, Obstanlagen, Reben und Alpweiden.", source="BFS Arealstatistik")
+add_lens("cattle", "Rinder", "Land", H.cattle_est / HEX_KM2, "/km²", "greens", True, "Rinderbestand der Gemeinde (Landwirtschaftliche Strukturerhebung 2025), verteilt auf ihre Wiesen- und Weidepunkte.", "BFS Landwirtschaftliche Strukturerhebung 2025", floor=1, icon="🐄", zero="skip")
+add_lens("temp", "Temperatur", "Klima", H.temp_c, "°C", "temp", desc="Mittlere Jahrestemperatur 1991–2020: Stationsmittel auf Meereshöhe reduziert, interpoliert, dann mit dem Temperaturgradienten −0.55 °C/100 m angepasst.", source="MeteoSchweiz SwissMetNet (berechnet)", icon="🌡")
+add_lens("precip", "Niederschlag", "Klima", H.precip_mm, "mm", "blues", desc="Jahresniederschlag 1991–2020, zwischen Stationen interpoliert.", source="MeteoSchweiz SwissMetNet (berechnet)", icon="🌧")
+add_lens("sunshine", "Sonnenschein", "Klima", H.sunshine_h, "h", "gold", desc="Jährliche Sonnenscheindauer 1991–2020, zwischen Stationen interpoliert.", source="MeteoSchweiz SwissMetNet (berechnet)", icon="☀")
+add_lens("quakes", "Erdbeben", "Katastrophen", H.quakes_15km, "Ereignisse", "reds", True, "Erdbeben M≥2 seit 1975 im Umkreis von 15 km.", "Schweizerischer Erdbebendienst (SED)", floor=1, icon="🌋", zero="skip")
+add_lens("maxquake", "Stärkstes Erdbeben", "Katastrophen", H.max_quake_25km, "M", "reds", desc="Stärkstes bekanntes Erdbeben im Umkreis von 25 km (inkl. historischer Katalog ECOS-09, z. B. Basel 1356).", source="SED ECOS-09 + instrumenteller Katalog")
+add_lens("avalanche", "Lawinentote", "Katastrophen", H.avalanche_dead, "Tote", "reds", True, "Lawinentote seit 1970/71 auf dem Feld.", "SLF Lawinenunfälle (EnviDat)", floor=1, icon="🏔", zero="skip")
+add_lens("cable", "Seilbahnen & Skilifte", "Wirtschaft", H.cableways, "Anlagen", "blues", desc="Seilbahnen und Sesselbahnen mit Bundeskonzession (Talstationen) auf dem Feld.", source="BAV Seilbahnregister 2025", icon="🚡", zero="skip")
+add_lens("castles", "Burgen", "Kultur", H.kgs_castles, "Objekte", "reds", desc="Burgen, Festungen und Ruinen im Kulturgüterinventar.", source="BABS KGS-Inventar 2026", icon="🏰", zero="skip")
+add_lens("heritage", "Kulturerbe (national)", "Kultur", H.kgs_a, "Objekte", "purples", desc="Kulturgüter von nationaler Bedeutung (A-Objekte) auf dem Feld.", source="BABS KGS-Inventar 2026", zero="skip")
+add_lens("military", "Militärstandorte", "Politik", H.military_sites, "Standorte", "reds", desc="Anlagen im Sachplan Militär (Militärflugplätze, Waffenplätze, Schiessplätze…).", source="VBS Sachplan Militär", zero="skip")
 
 # ---------------------------------------------------------------- national reference values
 NAT = {}
@@ -628,38 +716,38 @@ nat_jobs = nat_noga.sum()
 # ---------------------------------------------------------------- districts & citizens per municipality
 DISTRICT_RULES = [
     # name, icon, noga divisions, civ flavour
-    ("Pharma Campus", "💊", [21], "pharmaceutical jobs"),
-    ("Watchmaking Atelier", "⌚", [26], "watch, electronics and precision-instrument jobs (NOGA 26)"),
-    ("Chemical Works", "⚗️", [20], "chemical industry jobs"),
-    ("Machine Works", "⚙️", [25, 27, 28, 29, 30, 33], "machinery, metal and vehicle jobs"),
-    ("Food & Chocolate Factory", "🍫", [10, 11, 12], "food, beverage and tobacco jobs"),
-    ("Textile Mill", "🧵", [13, 14, 15], "textile and clothing jobs"),
-    ("Woodworks & Paper", "🪵", [16, 17, 31], "wood, paper and furniture jobs"),
-    ("Printing & Media House", "📰", [18, 58, 59, 60], "printing, publishing and broadcasting jobs"),
-    ("Commercial Hub (Banking)", "🏦", [64, 66], "banking and financial-services jobs"),
-    ("Insurance Quarter", "🛡", [65], "insurance jobs"),
-    ("Trading House", "📦", [46], "wholesale and commodity-trading jobs"),
-    ("Tech Hub", "💻", [61, 62, 63], "IT and telecom jobs"),
-    ("Research Campus", "🔬", [72], "research & development jobs"),
-    ("Consulting & Law Offices", "💼", [69, 70, 71, 73, 74], "legal, consulting, engineering and advertising jobs"),
-    ("Holiday Resort", "🏨", [55], "hotel and accommodation jobs"),
-    ("Hospital District", "🏥", [86, 87, 88], "health and social-care jobs"),
-    ("Government Plaza", "🏛", [84], "public administration and defence jobs"),
-    ("Diplomatic Quarter", "🕊", [99], "jobs in international (extraterritorial) organisations"),
-    ("Logistics Hub", "🚚", [49, 50, 51, 52, 53], "transport, logistics and postal jobs"),
-    ("Energy Utility", "⚡", [35], "electricity and gas utility jobs"),
-    ("Theatre Square", "🎭", [90, 91, 92, 93], "arts, culture, sports and recreation jobs"),
-    ("University Quarter", "🎓", [85], "education jobs"),
-    ("Farmsteads", "🚜", [1, 2, 3], "agriculture and forestry jobs"),
-    ("Quarry & Mines", "⛏", [5, 6, 7, 8, 9], "mining and quarrying jobs"),
-    ("Builders' Yard", "🏗", [41, 42, 43], "construction jobs"),
+    ("Pharma-Campus", "💊", [21], "Arbeitsplätze in der Pharmaindustrie"),
+    ("Uhrmacher-Atelier", "⌚", [26], "Arbeitsplätze in Uhren, Elektronik und Präzisionsinstrumenten (NOGA 26)"),
+    ("Chemiewerk", "⚗️", [20], "Arbeitsplätze in der chemischen Industrie"),
+    ("Maschinenfabrik", "⚙️", [25, 27, 28, 29, 30, 33], "Arbeitsplätze in Maschinen-, Metall- und Fahrzeugbau"),
+    ("Lebensmittel- & Schokoladenfabrik", "🍫", [10, 11, 12], "Arbeitsplätze in Nahrungsmitteln, Getränken und Tabak"),
+    ("Textilfabrik", "🧵", [13, 14, 15], "Arbeitsplätze in Textil und Bekleidung"),
+    ("Holz- & Papierwerk", "🪵", [16, 17, 31], "Arbeitsplätze in Holz, Papier und Möbeln"),
+    ("Druckerei & Medienhaus", "📰", [18, 58, 59, 60], "Arbeitsplätze in Druck, Verlagswesen und Rundfunk"),
+    ("Handelszentrum (Banken)", "🏦", [64, 66], "Arbeitsplätze in Banken und Finanzdienstleistungen"),
+    ("Versicherungsviertel", "🛡", [65], "Arbeitsplätze in Versicherungen"),
+    ("Handelshaus", "📦", [46], "Arbeitsplätze in Gross- und Rohstoffhandel"),
+    ("Tech-Hub", "💻", [61, 62, 63], "Arbeitsplätze in IT und Telekommunikation"),
+    ("Forschungscampus", "🔬", [72], "Arbeitsplätze in Forschung und Entwicklung"),
+    ("Beratungs- & Kanzleiviertel", "💼", [69, 70, 71, 73, 74], "Arbeitsplätze in Recht, Beratung, Ingenieurwesen und Werbung"),
+    ("Ferienresort", "🏨", [55], "Arbeitsplätze in Hotellerie und Beherbergung"),
+    ("Spitalbezirk", "🏥", [86, 87, 88], "Arbeitsplätze in Gesundheit und Sozialwesen"),
+    ("Regierungsplatz", "🏛", [84], "Arbeitsplätze in öffentlicher Verwaltung und Verteidigung"),
+    ("Diplomatenviertel", "🕊", [99], "Arbeitsplätze in internationalen (exterritorialen) Organisationen"),
+    ("Logistikzentrum", "🚚", [49, 50, 51, 52, 53], "Arbeitsplätze in Verkehr, Logistik und Post"),
+    ("Energiewerk", "⚡", [35], "Arbeitsplätze in der Strom- und Gasversorgung"),
+    ("Theaterplatz", "🎭", [90, 91, 92, 93], "Arbeitsplätze in Kunst, Kultur, Sport und Freizeit"),
+    ("Universitätsviertel", "🎓", [85], "Arbeitsplätze im Bildungswesen"),
+    ("Bauernhöfe", "🚜", [1, 2, 3], "Arbeitsplätze in Land- und Forstwirtschaft"),
+    ("Steinbruch & Bergwerk", "⛏", [5, 6, 7, 8, 9], "Arbeitsplätze im Bergbau und in der Gewinnung von Steinen und Erden"),
+    ("Werkhof", "🏗", [41, 42, 43], "Arbeitsplätze im Baugewerbe"),
 ]
 CITIZENS = [
-    ("Farmers", "🧑‍🌾", "#7cb342", ["A"]), ("Industrial workers", "🏭", "#d98c3a", ["B", "C", "D", "E"]), ("Builders", "🧱", "#a1887f", ["F"]),
-    ("Merchants", "🛒", "#f2c94c", ["G"]), ("Transporters", "🚂", "#90a4ae", ["H"]), ("Hosts & cooks", "🍽", "#ff8a65", ["I"]),
-    ("Engineers & scientists", "🔬", "#4fa8e8", ["J", "M"]), ("Bankers", "🏦", "#2e7d32", ["K"]), ("Clerks & services", "📋", "#b0bec5", ["L", "N", "S"]),
-    ("Civil servants", "🏛", "#7e57c2", ["O"]), ("Teachers", "📚", "#26a69a", ["P"]), ("Healers & carers", "⚕", "#ef5350", ["Q"]),
-    ("Artists & athletes", "🎭", "#c77ddb", ["R"]),
+    ("Bauern", "🧑‍🌾", "#7cb342", ["A"]), ("Industriearbeiter", "🏭", "#d98c3a", ["B", "C", "D", "E"]), ("Bauleute", "🧱", "#a1887f", ["F"]),
+    ("Händler", "🛒", "#f2c94c", ["G"]), ("Transporteure", "🚂", "#90a4ae", ["H"]), ("Gastgeber & Köche", "🍽", "#ff8a65", ["I"]),
+    ("Ingenieure & Wissenschaftler", "🔬", "#4fa8e8", ["J", "M"]), ("Banker", "🏦", "#2e7d32", ["K"]), ("Angestellte & Dienstleister", "📋", "#b0bec5", ["L", "N", "S"]),
+    ("Beamte", "🏛", "#7e57c2", ["O"]), ("Lehrpersonen", "📚", "#26a69a", ["P"]), ("Heiler & Pflegende", "⚕", "#ef5350", ["Q"]),
+    ("Künstler & Sportler", "🎭", "#c77ddb", ["R"]),
 ]
 sec_of = pd.Series({c: noga_sec.get(c, "S") for c in NG.columns})
 SECJ = NG.T.groupby(sec_of).sum().T  # municipality × section
@@ -668,7 +756,7 @@ cit_nat = cit_jobs.sum() / cit_jobs.sum().sum()
 
 uni_by_muni = uni.groupby("bfs_nr")
 def one_in(x):
-    return f"1 in {max(1, round(1/x))}" if x > 0 else "none"
+    return f"1 von {nf(max(1, round(1/x)))}" if x > 0 else "keiner"
 
 def districts_for(b):
     out = []
@@ -685,9 +773,9 @@ def districts_for(b):
             continue
         lq = (j / total) / nat
         if (lq >= 2.0 and j >= 100) or (lq >= 1.4 and j >= 3000) or (j >= 15000 and lq >= 1.1):
-            level = "Legendary" if (lq >= 6 and j >= 1000) or j >= 30000 else "Major" if lq >= 3 or j >= 8000 else "Notable"
+            level = "Legendär" if (lq >= 6 and j >= 1000) or j >= 30000 else "Bedeutend" if lq >= 3 or j >= 8000 else "Beachtlich"
             out.append(dict(name=name, icon=icon, lq=round(lq, 1), jobs=int(j), level=level,
-                            why=f"{j:,.0f} {what}: {one_in(j/total)} local jobs vs {one_in(nat)} nationally ({lq:.1f}× the Swiss share)."))
+                            why=f"{nf(j)} {what}: {one_in(j/total)} Arbeitsplätzen vor Ort gegenüber {one_in(nat)} landesweit (das {lq:.1f}-Fache des Schweizer Anteils)."))
     out.sort(key=lambda d: -d["lq"] * math.log10(10 + d["jobs"]))
     return out[:7]
 
@@ -711,24 +799,24 @@ for d in (airports, ports, mil, io, dams, nuc, hyd, unesco, peaks, cable):
 def buildings_for(b):
     out = []
     for _, u in uni[uni.bfs_nr == b].sort_values("students", ascending=False).iterrows():
-        out.append(dict(icon="🎓", name=u["name"], why=f"{u.type}: {u.students:,.0f} students ({u.students_year})" + (f", spending {u.expenditure_chf/1e6:,.0f} M CHF ({u.expenditure_year})" if pd.notna(u.expenditure_chf) else "")))
+        out.append(dict(icon="🎓", name=u["name"], why=f"{UNI_TYPE_DE.get(u.type, u.type)}: {nf(u.students)} Studierende ({u.students_year})" + (f", Aufwand {nf(u.expenditure_chf/1e6)} Mio. CHF ({int(u.expenditure_year)})" if pd.notna(u.expenditure_chf) else "")))
     for _, a in airports[(airports.bfs_nr == b)].iterrows():
         pax = a.passengers_2025 if pd.notna(a.passengers_2025) else None
-        out.append(dict(icon="✈️", name=f"Aerodrome: {a['name']}", why=f"{a.category}" + (f", {pax:,.0f} passengers in 2025" if pax else "")))
+        out.append(dict(icon="✈️", name=f"Flugplatz: {a['name']}", why=f"{AIRPORT_CAT_DE.get(a.category, a.category)}" + (f", {nf(pax)} Passagiere 2025" if pax else "")))
     for _, p in ports[ports.bfs_nr == b].iterrows():
-        out.append(dict(icon="⚓", name=f"Harbor: {p.port}", why=f"Rhine port, {p.total_t_2025/1e6:.2f} Mt cargo in 2025" if "total_t_2025" in p and pd.notna(p.get("total_t_2025")) else "Rhine port"))
+        out.append(dict(icon="⚓", name=f"Hafen: {p.port}", why=f"Rheinhafen, {p.total_t_2025/1e6:.2f} Mio. t Güterumschlag 2025" if "total_t_2025" in p and pd.notna(p.get("total_t_2025")) else "Rheinhafen"))
     for _, n in nuc[nuc.bfs_nr == b].iterrows():
-        out.append(dict(icon="☢️", name=f"Nuclear plant: {n['name']}", why=f"{n.net_capacity_mw:.0f} MW net" + (f", {n.net_production_gwh_2025:,.0f} GWh in 2025" if pd.notna(n.get('net_production_gwh_2025')) else "")))
+        out.append(dict(icon="☢️", name=f"Kernkraftwerk: {n['name']}", why=f"{n.net_capacity_mw:.0f} MW netto" + (f", {nf(n.net_production_gwh_2025)} GWh 2025" if pd.notna(n.get('net_production_gwh_2025')) else "")))
     for _, h in hyd[(hyd.bfs_nr == b) & (hyd.capacity_mw >= 50)].sort_values("capacity_mw", ascending=False).head(3).iterrows():
-        out.append(dict(icon="💧", name=f"Hydro plant: {h['name']}", why=f"{h.type}, {h.capacity_mw:.0f} MW, {h.production_gwh:,.0f} GWh/yr"))
-    for _, m_ in mil[(mil.bfs_nr == b) & (mil.type.isin(["air_base", "training_area"]))].iterrows():
-        out.append(dict(icon="🛡", name=f"Encampment: {m_['name']}", why=m_.type.replace("_", " ") + " (VBS Sachplan Militär)"))
+        out.append(dict(icon="💧", name=f"Wasserkraftwerk: {h['name']}", why=f"{HYD_TYPE_DE.get(h.type, h.type)}, {h.capacity_mw:.0f} MW, {nf(h.production_gwh)} GWh/Jahr"))
+    for _, m_ in mil[(mil.bfs_nr == b) & (mil.type.isin(["air_base", "training_area", "training_area_waffenplatz"]))].iterrows():
+        out.append(dict(icon="🛡", name=f"Militärlager: {m_['name']}", why=MIL_TYPE_DE.get(m_.type, m_.type.replace("_", " ")) + " (VBS Sachplan Militär)"))
     for _, o in io[io.bfs_nr == b].iterrows():
-        out.append(dict(icon="🕊", name=o["name"], why=f"{o.type}"))
+        out.append(dict(icon="🕊", name=IO_NAME_DE.get(o["name"], o["name"]), why=IO_TYPE_DE.get(o.type, o.type)))
     st_ = stations[(stations.bfs_nr == b) & stations.pax_daily_avg.notna()].sort_values("pax_daily_avg", ascending=False).head(2)
     for _, s in st_.iterrows():
         if s.pax_daily_avg >= 5000:
-            out.append(dict(icon="🚉", name=f"Station {s['name']}", why=f"{s.pax_daily_avg:,.0f} passengers per day (SBB)"))
+            out.append(dict(icon="🚉", name=f"Bahnhof {s['name']}", why=f"{nf(s.pax_daily_avg)} Passagiere pro Tag (SBB)"))
     return out
 
 # ---------------------------------------------------------------- per-municipality yields
@@ -746,63 +834,63 @@ for c, nm in CAPITALS.items():
 # ---------------------------------------------------------------- muni fields (Explorer / City View)
 FIELDS = [
     # key, label, group, unit, source-ish desc
-    ("pop", "Population", "People", "", "swissBOUNDARIES3D 2026 (BFS population)"),
-    ("pop_density", "Population density", "People", "/km²", ""),
-    ("pop_change_pct", "Population change", "People", "%", "Regionalporträt 2021 (2010–2019 change)"),
-    ("foreign_pct_2025", "Foreign nationals", "People", "%", "STATPOP 2025"),
-    ("born_abroad_pct", "Born abroad", "People", "%", "STATPOP 2025"),
-    ("age_0_19_pct_2025", "Age 0–19", "People", "%", "STATPOP 2025"),
-    ("age_65p_pct_2025", "Age 65+", "People", "%", "STATPOP 2025"),
-    ("single_households_pct", "Single-person households", "People", "%", "STATPOP 2025"),
-    ("birth_rate_permille", "Birth rate", "People", "‰", "Regionalporträt 2021"),
-    ("social_assistance_rate_pct", "Social assistance rate", "People", "%", "Regionalporträt 2021"),
-    ("tertiary_pct_district", "Tertiary degree (district)", "People", "%", "Structural survey 2022–24"),
-    ("jobs", "Jobs", "Economy", "", "STATENT 2024"),
-    ("fte", "Full-time equivalents", "Economy", "", "STATENT 2024"),
-    ("jobs_per_resident", "Jobs per resident", "Economy", "", "STATENT/STATPOP"),
-    ("gdp_mchf", "GDP (estimated)", "Economy", "M CHF", "Canton GDP split by FTE"),
-    ("gdp_per_capita", "GDP per resident (est.)", "Economy", "CHF", "Canton GDP split by FTE"),
-    ("net_income_per_taxpayer", "Net income per taxpayer", "Economy", "CHF", "ESTV 2023"),
-    ("taxable_income_per_taxpayer", "Taxable income per taxpayer", "Economy", "CHF", "ESTV 2023"),
-    ("fed_tax_per_capita", "Federal income tax per resident", "Economy", "CHF", "ESTV 2023"),
-    ("millionaire_share_pct", "Taxpayers > 1 M CHF income", "Economy", "%", "ESTV 2023"),
-    ("high_income_share_pct", "Taxpayers > 200k CHF income", "Economy", "%", "ESTV 2023"),
-    ("vacancy_rate_pct", "Vacancy rate", "Economy", "%", "Leerwohnungszählung 2026"),
-    ("unemployment_canton_pct", "Unemployment (canton)", "Economy", "%", "SECO 2025"),
-    ("hotel_overnight_stays", "Hotel overnight stays", "Tourism", "", "HESTA 2025"),
-    ("hotel_beds", "Hotel beds", "Tourism", "", "HESTA 2025"),
-    ("hotel_bed_occupancy_pct", "Bed occupancy", "Tourism", "%", "HESTA 2025"),
-    ("farms", "Farms", "Agriculture", "", "Farm structure survey 2025"),
-    ("agri_area_ha", "Agricultural area", "Agriculture", "ha", "Farm structure survey 2025"),
-    ("cattle", "Cattle", "Agriculture", "", "Farm structure survey 2025"),
-    ("pigs", "Pigs", "Agriculture", "", "Farm structure survey 2025"),
-    ("sheep", "Sheep", "Agriculture", "", "Farm structure survey 2025"),
-    ("goats", "Goats", "Agriculture", "", "Farm structure survey 2025"),
-    ("organic_share_pct", "Organic share of farmland", "Agriculture", "%", "Farm structure survey 2025"),
-    ("power_total_kw", "Installed power", "Energy", "kW", "BFE register"),
-    ("power_hydro_kw", "Hydropower capacity", "Energy", "kW", "BFE register"),
-    ("power_solar_kw", "Solar capacity", "Energy", "kW", "BFE register"),
-    ("power_n_solar", "Solar installations", "Energy", "", "BFE register"),
-    ("rail_pax_daily", "Rail passengers per day", "Transport", "", "SBB"),
-    ("pt_stops", "Public-transport stops", "Transport", "", "BAV"),
-    ("kgs_a", "Cultural property (national)", "Culture", "", "BABS KGS 2026"),
-    ("kgs_b", "Cultural property (regional)", "Culture", "", "BABS KGS 2026"),
-    ("kgs_faith", "Churches & monasteries (KGS)", "Culture", "", "BABS KGS 2026"),
-    ("kgs_castles", "Castles (KGS)", "Culture", "", "BABS KGS 2026"),
-    ("kgs_museums", "Museums & collections (KGS)", "Culture", "", "BABS KGS 2026"),
-    ("students", "University students", "Science", "", "BFS SHIS 2025/26"),
-    ("settlement_area_pct", "Settlement area", "Land", "%", "Regionalporträt 2021"),
-    ("forest_pct", "Forest", "Land", "%", "Regionalporträt 2021"),
-    ("area_km2", "Area", "Land", "km²", "swissBOUNDARIES3D"),
-    ("nr23_SVP", "SVP", "Politics", "%", "NR 2023"), ("nr23_SP", "SP", "Politics", "%", "NR 2023"), ("nr23_FDP", "FDP", "Politics", "%", "NR 2023"),
-    ("nr23_Mitte", "Mitte", "Politics", "%", "NR 2023"), ("nr23_GPS", "Greens", "Politics", "%", "NR 2023"), ("nr23_GLP", "GLP", "Politics", "%", "NR 2023"),
-    ("nr23_turnout", "Turnout NR 2023", "Politics", "%", "NR 2023"),
+    ("pop", "Bevölkerung", "Bevölkerung", "", "swissBOUNDARIES3D 2026 (BFS-Bevölkerung)"),
+    ("pop_density", "Bevölkerungsdichte", "Bevölkerung", "/km²", ""),
+    ("pop_change_pct", "Bevölkerungsentwicklung", "Bevölkerung", "%", "Regionalporträt 2021 (Veränderung 2010–2019)"),
+    ("foreign_pct_2025", "Ausländer", "Bevölkerung", "%", "STATPOP 2025"),
+    ("born_abroad_pct", "Im Ausland geboren", "Bevölkerung", "%", "STATPOP 2025"),
+    ("age_0_19_pct_2025", "Alter 0–19", "Bevölkerung", "%", "STATPOP 2025"),
+    ("age_65p_pct_2025", "Alter 65+", "Bevölkerung", "%", "STATPOP 2025"),
+    ("single_households_pct", "Einpersonenhaushalte", "Bevölkerung", "%", "STATPOP 2025"),
+    ("birth_rate_permille", "Geburtenrate", "Bevölkerung", "‰", "Regionalporträt 2021"),
+    ("social_assistance_rate_pct", "Sozialhilfequote", "Bevölkerung", "%", "Regionalporträt 2021"),
+    ("tertiary_pct_district", "Tertiärabschluss (Verwaltungsbezirk)", "Bevölkerung", "%", "Strukturerhebung 2022–24"),
+    ("jobs", "Arbeitsplätze", "Wirtschaft", "", "STATENT 2024"),
+    ("fte", "Vollzeitäquivalente", "Wirtschaft", "", "STATENT 2024"),
+    ("jobs_per_resident", "Arbeitsplätze pro Einwohner", "Wirtschaft", "", "STATENT/STATPOP"),
+    ("gdp_mchf", "BIP (geschätzt)", "Wirtschaft", "Mio. CHF", "Kantonales BIP nach VZÄ aufgeteilt"),
+    ("gdp_per_capita", "BIP pro Einwohner (geschätzt)", "Wirtschaft", "CHF", "Kantonales BIP nach VZÄ aufgeteilt"),
+    ("net_income_per_taxpayer", "Reineinkommen pro Steuerpflichtigen", "Wirtschaft", "CHF", "ESTV 2023"),
+    ("taxable_income_per_taxpayer", "Steuerbares Einkommen pro Steuerpflichtigen", "Wirtschaft", "CHF", "ESTV 2023"),
+    ("fed_tax_per_capita", "Direkte Bundessteuer pro Einwohner", "Wirtschaft", "CHF", "ESTV 2023"),
+    ("millionaire_share_pct", "Steuerpflichtige mit > 1 Mio. CHF Einkommen", "Wirtschaft", "%", "ESTV 2023"),
+    ("high_income_share_pct", "Steuerpflichtige mit > 200’000 CHF Einkommen", "Wirtschaft", "%", "ESTV 2023"),
+    ("vacancy_rate_pct", "Leerwohnungsziffer", "Wirtschaft", "%", "Leerwohnungszählung 2026"),
+    ("unemployment_canton_pct", "Arbeitslosigkeit (Kanton)", "Wirtschaft", "%", "SECO 2025"),
+    ("hotel_overnight_stays", "Hotelübernachtungen", "Tourismus", "", "HESTA 2025"),
+    ("hotel_beds", "Hotelbetten", "Tourismus", "", "HESTA 2025"),
+    ("hotel_bed_occupancy_pct", "Bettenauslastung", "Tourismus", "%", "HESTA 2025"),
+    ("farms", "Landwirtschaftsbetriebe", "Landwirtschaft", "", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("agri_area_ha", "Landwirtschaftliche Nutzfläche", "Landwirtschaft", "ha", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("cattle", "Rinder", "Landwirtschaft", "", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("pigs", "Schweine", "Landwirtschaft", "", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("sheep", "Schafe", "Landwirtschaft", "", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("goats", "Ziegen", "Landwirtschaft", "", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("organic_share_pct", "Bio-Anteil der Nutzfläche", "Landwirtschaft", "%", "Landwirtschaftliche Strukturerhebung 2025"),
+    ("power_total_kw", "Installierte Leistung", "Energie", "kW", "BFE-Register"),
+    ("power_hydro_kw", "Wasserkraftleistung", "Energie", "kW", "BFE-Register"),
+    ("power_solar_kw", "Solarleistung", "Energie", "kW", "BFE-Register"),
+    ("power_n_solar", "Solaranlagen", "Energie", "", "BFE-Register"),
+    ("rail_pax_daily", "Bahnpassagiere pro Tag", "Verkehr", "", "SBB"),
+    ("pt_stops", "ÖV-Haltestellen", "Verkehr", "", "BAV"),
+    ("kgs_a", "Kulturgüter (national)", "Kultur", "", "BABS KGS 2026"),
+    ("kgs_b", "Kulturgüter (regional)", "Kultur", "", "BABS KGS 2026"),
+    ("kgs_faith", "Kirchen & Klöster (KGS)", "Kultur", "", "BABS KGS 2026"),
+    ("kgs_castles", "Burgen (KGS)", "Kultur", "", "BABS KGS 2026"),
+    ("kgs_museums", "Museen & Sammlungen (KGS)", "Kultur", "", "BABS KGS 2026"),
+    ("students", "Hochschulstudierende", "Wissenschaft", "", "BFS SHIS 2025/26"),
+    ("settlement_area_pct", "Siedlungsfläche", "Land", "%", "Regionalporträt 2021"),
+    ("forest_pct", "Wald", "Land", "%", "Regionalporträt 2021"),
+    ("area_km2", "Fläche", "Land", "km²", "swissBOUNDARIES3D"),
+    ("nr23_SVP", "SVP", "Politik", "%", "NR 2023"), ("nr23_SP", "SP", "Politik", "%", "NR 2023"), ("nr23_FDP", "FDP", "Politik", "%", "NR 2023"),
+    ("nr23_Mitte", "Mitte", "Politik", "%", "NR 2023"), ("nr23_GPS", "Grüne", "Politik", "%", "NR 2023"), ("nr23_GLP", "GLP", "Politik", "%", "NR 2023"),
+    ("nr23_turnout", "Stimmbeteiligung NR 2023", "Politik", "%", "NR 2023"),
 ]
 for _, v in vidx.iterrows():
     V = VOTES.get(v.vote_id)
     if V is not None:
         M[f"vote_{v.vote_id}"] = V.yes_pct
-        FIELDS.append((f"vote_{v.vote_id}", f"Yes: {v.title_en} ({str(v.date)[:4]})", "Votes", "%", "voteinfo OGD"))
+        FIELDS.append((f"vote_{v.vote_id}", f"Ja: {vote_short(v)} ({str(v.date)[:4]})", "Abstimmungen", "%", "voteinfo OGD"))
 # national values (population-weighted where sensible)
 def natval(k, unit):
     s = M[k]
@@ -832,21 +920,21 @@ for _, p in top_peaks.iterrows():
         continue
     seen.append((p.E, p.N))
     rank = len(seen)
-    add_w(p["name"], "natural", p.E, p.N, "🏔", f"#{rank} highest summit at least 6 km from a higher one ({p.elevation_m:.0f} m).",
-          stats={"Elevation": f"{p.elevation_m:.0f} m"}, source="swisstopo swissNAMES3D 2026", url="https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d",
-          effect="+2 Culture, +1 Faith to adjacent tiles; impassable.")
+    add_w(p["name"], "natural", p.E, p.N, "🏔", f"{ord_de(rank, 'höchster')} Gipfel mit mindestens 6 km Abstand zu einem höheren ({nf(p.elevation_m)} m).",
+          stats={"Höhe": f"{nf(p.elevation_m)} m"}, source="swisstopo swissNAMES3D 2026", url="https://www.swisstopo.admin.ch/de/landschaftsmodell-swissnames3d",
+          effect="+2 Kultur, +1 Glaube auf benachbarten Feldern; unpassierbar.")
     if rank >= 8:
         break
 # Matterhorn special-case only if in peaks (it is the most famous; ranked by elevation already likely)
 mh = peaks[peaks.name.str.startswith("Matterhorn")]
 if len(mh) and not any(w["name"].startswith("Matterhorn") for w in WONDERS):
     p = mh.iloc[0]
-    add_w("Matterhorn", "natural", p.E, p.N, "🗻", f"Summit {p.elevation_m:.0f} m; also the BLN landscape 'Matterhorn–Monte Rosa'.", stats={"Elevation": f"{p.elevation_m:.0f} m"}, source="swisstopo swissNAMES3D")
+    add_w("Matterhorn", "natural", p.E, p.N, "🗻", f"Gipfel {nf(p.elevation_m)} m; zudem BLN-Landschaft «Dent Blanche – Matterhorn – Monte Rosa».", stats={"Höhe": f"{nf(p.elevation_m)} m"}, source="swisstopo swissNAMES3D")
 for _, g in glaciers.sort_values("area_km2", ascending=False).head(4).iterrows():
     c = g.geometry.representative_point()
-    add_w(g["name"] or "Glacier", "natural", c.x, c.y, "🧊", f"One of the 4 largest glaciers by area ({g.area_km2:.1f} km², SGI 2016).",
-          stats={"Area": f"{g.area_km2:.1f} km²", "Length": f"{g.length_km:.1f} km" if pd.notna(g.length_km) else "—", "Top": f"{g.masl_max:.0f} m"},
-          source="GLAMOS Swiss Glacier Inventory 2016", url="https://doi.glamos.ch/data/inventory/inventory_sgi2016_r2020.zip", effect="+2 Science (glaciology), fresh water for downstream hydro.")
+    add_w(g["name"] or "Gletscher", "natural", c.x, c.y, "🧊", f"Einer der 4 flächengrössten Gletscher ({g.area_km2:.1f} km², SGI 2016).",
+          stats={"Fläche": f"{g.area_km2:.1f} km²", "Länge": f"{g.length_km:.1f} km" if pd.notna(g.length_km) else "—", "Höchster Punkt": f"{nf(g.masl_max)} m"},
+          source="GLAMOS Schweizerisches Gletscherinventar 2016", url="https://doi.glamos.ch/data/inventory/inventory_sgi2016_r2020.zip", effect="+2 Wissenschaft (Glaziologie), Süsswasser für die Wasserkraft flussabwärts.")
 lk_ch = lakes[lakes.name.notna()].copy()
 lk_ch["cent"] = lk_ch.geometry.representative_point()
 lk_ch = lk_ch[[to_hex([c.x], [c.y])[0] >= 0 for c in lk_ch.cent]]
@@ -857,53 +945,53 @@ for _, l in lk_ch.sort_values("area_km2", ascending=False).head(5).iterrows():
         i = inside[len(inside) // 2]; E_, N_ = grid.E[i], grid.N[i]
     else:
         E_, N_ = l.cent.x, l.cent.y
-    add_w(l["name"], "natural", E_, N_, "🌊", f"One of the 5 largest lakes touching Switzerland ({l.area_km2:.0f} km² in total).",
-          stats={"Area": f"{l.area_km2:.0f} km²", "Surface": f"{l.surface_m:.0f} m a.s.l." if pd.notna(l.surface_m) else "—"}, source="swisstopo swissTLMRegio 2026", effect="+1 Food, +1 Gold on adjacent lake tiles.")
+    add_w(LAKE_NAME_DE.get(l["name"], l["name"]), "natural", E_, N_, "🌊", f"Einer der 5 grössten Seen mit Schweizer Anteil ({l.area_km2:.0f} km² insgesamt).",
+          stats={"Fläche": f"{l.area_km2:.0f} km²", "Seespiegel": f"{nf(l.surface_m)} m ü. M." if pd.notna(l.surface_m) else "—"}, source="swisstopo swissTLMRegio 2026", effect="+1 Nahrung, +1 Gold auf angrenzenden Seefeldern.")
 np_ = parks[parks.park_type.str.contains("National", case=False, na=False)]
 for _, p in np_.iterrows():
-    add_w(p["name"], "natural", p.E, p.N, "🦌", f"Switzerland's only national park ({p.area_km2:.0f} km², founded 1914).", stats={"Area": f"{p.area_km2:.0f} km²"},
-          source="BAFU parks of national importance", url="https://www.bafu.admin.ch", effect="+2 Science, +2 Culture; tiles cannot be improved.")
+    add_w(p["name"], "natural", p.E, p.N, "🦌", f"Der einzige Nationalpark der Schweiz ({p.area_km2:.0f} km², gegründet 1914).", stats={"Fläche": f"{p.area_km2:.0f} km²"},
+          source="BAFU Pärke von nationaler Bedeutung", url="https://www.bafu.admin.ch", effect="+2 Wissenschaft, +2 Kultur; Felder können nicht modernisiert werden.")
 wc = pd.read_csv(P / "wonders_candidates.csv")
 for _, w in wc[wc.kind.str.contains("bln|landscape", case=False, na=False)].head(0).iterrows():
     pass
 rf = wc[wc.name.str.contains("Rheinfall", case=False, na=False)]
 for _, w in rf.iterrows():
-    add_w("Rhine Falls", "natural", w.E, w.N, "💦", "Largest plain waterfall in Europe by flow; BLN landscape (Federal Inventory).", source=w.source, url=w.ref if isinstance(w.ref, str) and w.ref.startswith("http") else "")
+    add_w("Rheinfall", "natural", w.E, w.N, "💦", "Wasserreichster Flachlandwasserfall Europas; BLN-Landschaft (Bundesinventar).", source=w.source, url=w.ref if isinstance(w.ref, str) and w.ref.startswith("http") else "")
 # World wonders: UNESCO
 for _, u in unesco.iterrows():
-    add_w(u["name"], "world", u.E, u.N, "🏛" if u.type.lower().startswith("cult") else "🌿", f"UNESCO World Heritage ({u.type}, inscribed {u.inscription_year}).",
-          stats={"Swiss area": f"{u.area_km2_ch:.1f} km²" if pd.notna(u.area_km2_ch) else "—", "Parts in CH": str(u.n_parts_ch)}, source="UNESCO / BAK / BAFU", url=u.source,
-          effect="+3 Culture, +2 Tourism")
+    add_w(UNESCO_NAME_DE.get(u["name"], u["name"]), "world", u.E, u.N, "🏛" if u.type.lower().startswith("cult") else "🌿", f"UNESCO-Welterbe ({UNESCO_TYPE_DE.get(u.type, u.type)}, eingetragen {u.inscription_year}).",
+          stats={"Fläche in der Schweiz": f"{u.area_km2_ch:.1f} km²" if pd.notna(u.area_km2_ch) else "—", "Teile in der Schweiz": str(u.n_parts_ch)}, source="UNESCO / BAK / BAFU", url=u.source,
+          effect="+3 Kultur, +2 Tourismus")
 # Engineering wonders from data
 tp = pd.read_csv(P / "tunnels_passes.csv")
-tun = tp[tp.kind == "tunnel"].sort_values("length_m", ascending=False)
+tun = tp[tp.kind.str.contains("tunnel")].sort_values("length_m", ascending=False)
 for k, (_, tt) in enumerate(tun.head(3).iterrows()):
-    add_w(tt["name"], "world", tt.E, tt.N, "🚇", f"#{k+1} longest tunnel ({tt.length_m/1000:.1f} km, opened {tt.opened}).", stats={"Length": f"{tt.length_m/1000:.1f} km", "Opened": str(tt.opened)},
-          source=tt.source if "source" in tt else "", effect="+2 trade routes through the Alps")
+    add_w(TUNNEL_NAME_DE.get(tt["name"], tt["name"]), "world", tt.E, tt.N, "🚇", f"{ord_de(k + 1, 'längster')} Tunnel ({tt.length_m/1000:.1f} km, eröffnet {tt.opened}).", stats={"Länge": f"{tt.length_m/1000:.1f} km", "Eröffnet": str(tt.opened)},
+          source=tt.source if "source" in tt else "", effect="+2 Handelswege durch die Alpen")
 d0 = dams.sort_values("height_m", ascending=False).iloc[0]
-add_w(f"{d0['name']} Dam", "world", d0.E, d0.N, "🧱", f"Tallest dam under federal supervision ({d0.height_m:.0f} m, {d0.year}).", stats={"Height": f"{d0.height_m:.0f} m", "Reservoir": str(d0.reservoir), "Volume": f"{d0.volume_mio_m3:.0f} Mio m³" if pd.notna(d0.volume_mio_m3) else "—"}, source="BFE dams under federal supervision", effect="+4 Production (hydropower)")
+add_w(f"Staumauer {d0['name']}", "world", d0.E, d0.N, "🧱", f"Höchste Talsperre unter Bundesaufsicht ({d0.height_m:.0f} m, {d0.year}).", stats={"Höhe": f"{d0.height_m:.0f} m", "Stausee": str(d0.reservoir), "Volumen": f"{d0.volume_mio_m3:.0f} Mio. m³" if pd.notna(d0.volume_mio_m3) else "—"}, source="BFE Talsperren unter Bundesaufsicht", effect="+4 Produktion (Wasserkraft)")
 h0 = hyd.sort_values("production_gwh", ascending=False).iloc[0]
-add_w(f"{h0['name']} Power Station", "world", h0.E, h0.N, "⚡", f"Largest hydropower plant by expected production ({h0.production_gwh:,.0f} GWh/yr, {h0.capacity_mw:,.0f} MW).", source="BFE WASTA 2025")
+add_w(f"Kraftwerk {h0['name']}", "world", h0.E, h0.N, "⚡", f"Grösstes Wasserkraftwerk nach erwarteter Produktion ({nf(h0.production_gwh)} GWh/Jahr, {nf(h0.capacity_mw)} MW).", source="BFE WASTA 2025")
 n0 = nuc.sort_values("net_capacity_mw", ascending=False).iloc[0]
-add_w(f"{n0['name']} Reactor", "world", n0.E, n0.N, "☢️", f"Largest nuclear plant ({n0.net_capacity_mw:.0f} MW net).", source="ENSI / BFE")
+add_w(f"Kernkraftwerk {n0['name']}", "world", n0.E, n0.N, "☢️", f"Grösstes Kernkraftwerk ({nf(n0.net_capacity_mw)} MW netto).", source="ENSI / BFE")
 s0 = stations.sort_values("pax_daily_avg", ascending=False).iloc[0]
-add_w(f"{s0['name']} Station", "world", s0.E, s0.N, "🚉", f"Busiest railway station ({s0.pax_daily_avg:,.0f} passengers per day).", source="SBB passenger frequency")
+add_w(f"Bahnhof {s0['name']}", "world", s0.E, s0.N, "🚉", f"Meistfrequentierter Bahnhof ({nf(s0.pax_daily_avg)} Passagiere pro Tag).", source="SBB Passagierfrequenzen")
 a0 = airports.sort_values("passengers_2025", ascending=False).iloc[0]
-add_w(f"{a0['name']} Airport", "world", a0.E, a0.N, "✈️", f"Busiest airport ({a0.passengers_2025/1e6:.1f} M passengers in 2025).", source="BFS civil aviation 2025")
+add_w(f"Flughafen {a0['name']}", "world", a0.E, a0.N, "✈️", f"Grösster Flughafen ({a0.passengers_2025/1e6:.1f} Mio. Passagiere 2025).", source="BFS Zivilluftfahrt 2025")
 u0 = uni.sort_values("students", ascending=False)
 for k, (_, u) in enumerate(u0.head(3).iterrows()):
-    add_w(u["name"], "world", u.E, u.N, "🎓", f"#{k+1} higher-education institution by students ({u.students:,.0f}, {u.students_year}).", source="BFS SHIS", effect="+4 Science")
+    add_w(u["name"], "world", u.E, u.N, "🎓", f"{ord_de(k + 1, 'grösste')} Hochschule nach Studierenden ({nf(u.students)}, {u.students_year}).", source="BFS SHIS", effect="+4 Wissenschaft")
 if "expenditure_chf" in uni:
     ue = uni.dropna(subset=["expenditure_chf"]).sort_values("expenditure_chf", ascending=False).iloc[0]
     if not any(w["name"] == ue["name"] for w in WONDERS):
-        add_w(ue["name"], "world", ue.E, ue.N, "🔭", f"Highest university spending ({ue.expenditure_chf/1e9:.2f} bn CHF).", source="BFS university finance")
+        add_w(ue["name"], "world", ue.E, ue.N, "🔭", f"Höchster Hochschulaufwand ({ue.expenditure_chf/1e9:.2f} Mrd. CHF).", source="BFS Finanzen der Hochschulen")
 for _, o in io[io.abbr.isin(["UNOG", "UN", "ICRC", "WHO", "WTO"])].iterrows():
-    add_w(o["name"], "world", o.E, o.N, "🕊", "International organisation with a Swiss headquarters agreement (Geneva).", source="OCSTAT 2025")
+    add_w(IO_NAME_DE.get(o["name"], o["name"]), "world", o.E, o.N, "🕊", "Internationale Organisation mit Sitzabkommen mit der Schweiz (Genf).", source="OCSTAT 2025")
 bh = io[io.name.str.contains("Bundeshaus|Federal Palace", case=False, na=False)]
 for _, o in bh.iterrows():
-    add_w("Federal Palace", "world", o.E, o.N, "🏛", "Seat of the Federal Assembly and Federal Council.", source="admin.ch")
+    add_w("Bundeshaus", "world", o.E, o.N, "🏛", "Sitz der Bundesversammlung und des Bundesrats.", source="admin.ch")
 p0 = ports.sort_values(ports.columns[ports.columns.str.contains("total")][-1], ascending=False).iloc[0]
-add_w(f"Port of {p0.port}", "world", p0.E, p0.N, "⚓", "Busiest Swiss Rhine port by cargo.", source="Port of Switzerland")
+add_w(f"Rheinhafen {p0.port}", "world", p0.E, p0.N, "⚓", "Umschlagstärkster Schweizer Rheinhafen.", source="Schweizerische Rheinhäfen")
 # rank for LOD: order of addition but natural top peaks + UNESCO first
 for k, w in enumerate(WONDERS):
     w["rank"] = k + 1
@@ -940,14 +1028,14 @@ for b, m in M.iterrows():
         hl = []
         if len(top) and top.iloc[0] >= 1.8:
             nm = top.index[0]
-            hl.append(f"{one_in(cj[nm]/tot_j)} workers here are {nm.lower()}, against {one_in(cit_nat[nm])} nationally.")
+            hl.append(f"{nm}: {one_in(cj[nm]/tot_j)} Erwerbstätigen hier, gegenüber {one_in(cit_nat[nm])} landesweit.")
         r["highlights"] = hl
     else:
         r["cit"] = []
         r["highlights"] = []
     if r["districts"]:
         d0_ = r["districts"][0]
-        r["highlights"].insert(0, f"Signature district: {d0_['icon']} {d0_['name']} — {d0_['why']}")
+        r["highlights"].insert(0, f"Prägender Bezirk: {d0_['icon']} {d0_['name']} – {d0_['why']}")
     r["gdp_mchf"] = rd(m.gdp_mchf, 1)
     rows.append(r)
 
@@ -958,7 +1046,7 @@ for c in CANTONS:
     sub = M[M.canton == c]
     cap = sub[sub.capital.notna()]
     lang_c = sub.groupby("lang")["pop"].sum().sort_values(ascending=False)
-    langs = [LANG_LABEL[k].split("-")[0] for k in lang_c.index[:2] if lang_c[k] > 0.1 * lang_c.sum()] if len(lang_c) else []
+    langs = [LANG_NAME[k] for k in lang_c.index[:2] if lang_c[k] > 0.1 * lang_c.sum()] if len(lang_c) else []
     # strongest district by LQ at canton level
     cj = NG.loc[NG.index.intersection(sub.index)].sum()
     best, bestlq = "", 0
@@ -973,9 +1061,9 @@ for c in CANTONS:
     rp_ = cg.geometry.representative_point()
     nwon = sum(1 for w in WONDERS if w["bfs_nr"] in set(sub.index))
     top_city = sub.sort_values("pop", ascending=False).iloc[0]
-    agenda = (f"Largest city {top_city['name']} ({top_city['pop']:,.0f}). " +
-              (f"GDP per head {g.gdp_per_capita_chf:,.0f} CHF " if g is not None else "") +
-              f"(CH {gl.loc['CH'].gdp_per_capita_chf:,.0f}). " if 'CH' in gl.index else "") + (f"Agenda: grow its {best}." if best else "")
+    agenda = (f"Grösste Stadt {top_city['name']} ({nf(top_city['pop'])}). " +
+              (f"BIP pro Kopf {nf(g.gdp_per_capita_chf)} CHF " if g is not None else "") +
+              f"(CH {nf(gl.loc['CH'].gdp_per_capita_chf)}). " if 'CH' in gl.index else "") + (f"Agenda: {best} ausbauen." if best else "")
     CIVS.append(dict(canton=c, name=cg["name"], color=CIV_COL[c][0], color2=CIV_COL[c][1], capital_name=cap.iloc[0]["name"] if len(cap) else CAPITALS[c],
                      lang=" / ".join(langs), pop=int(sub["pop"].sum()), area_km2=rd(cg.area_km2, 0), gdp_mchf=rd(g.gdp_mchf, 0) if g is not None else None,
                      gdp_pc=rd(g.gdp_per_capita_chf, 0) if g is not None else None, top_district=best, n_wonders=nwon, E=rd(rp_.x, 0), N=rd(rp_.y, 0),
@@ -984,19 +1072,19 @@ for c in CANTONS:
 # ---------------------------------------------------------------- features (for search & markers)
 FEAT = []
 for _, p in peaks.head(400).iterrows():
-    FEAT.append(dict(n=p["name"], cat=f"Summit · {p.elevation_m:.0f} m", E=rd(p.E, 0), N=rd(p.N, 0), search=True, w=p.elevation_m))
+    FEAT.append(dict(n=p["name"], cat=f"Gipfel · {nf(p.elevation_m)} m", E=rd(p.E, 0), N=rd(p.N, 0), search=True, w=p.elevation_m))
 for _, s in stations.dropna(subset=["pax_daily_avg"]).sort_values("pax_daily_avg", ascending=False).head(300).iterrows():
-    FEAT.append(dict(n=f"{s['name']} (station)", cat=f"Station · {s.pax_daily_avg:,.0f}/day", E=rd(s.E, 0), N=rd(s.N, 0), search=True, w=s.pax_daily_avg))
+    FEAT.append(dict(n=f"{s['name']} (Bahnhof)", cat=f"Bahnhof · {nf(s.pax_daily_avg)}/Tag", E=rd(s.E, 0), N=rd(s.N, 0), search=True, w=s.pax_daily_avg))
 for _, u in uni.iterrows():
-    FEAT.append(dict(n=u["name"], cat=f"{u.type} · {u.students:,.0f} students" if pd.notna(u.students) else u.type, E=rd(u.E, 0), N=rd(u.N, 0), search=True, w=u.students if pd.notna(u.students) else 0))
+    FEAT.append(dict(n=u["name"], cat=f"{UNI_TYPE_DE.get(u.type, u.type)} · {nf(u.students)} Studierende" if pd.notna(u.students) else UNI_TYPE_DE.get(u.type, u.type), E=rd(u.E, 0), N=rd(u.N, 0), search=True, w=u.students if pd.notna(u.students) else 0))
 for _, g in glaciers.sort_values("area_km2", ascending=False).head(100).iterrows():
     c = g.geometry.representative_point()
     if g["name"]:
-        FEAT.append(dict(n=g["name"], cat=f"Glacier · {g.area_km2:.1f} km²", E=rd(c.x, 0), N=rd(c.y, 0), search=True, w=g.area_km2))
+        FEAT.append(dict(n=g["name"], cat=f"Gletscher · {g.area_km2:.1f} km²", E=rd(c.x, 0), N=rd(c.y, 0), search=True, w=g.area_km2))
 for _, k in kgs[kgs.category == "A"].iterrows():
-    FEAT.append(dict(n=k["name"], cat=f"Cultural property (A) · {k.game_category} · {k.municipality}", E=rd(k.E, 0), N=rd(k.N, 0), search=True, w=1))
+    FEAT.append(dict(n=k["name"], cat=f"Kulturgut (A) · {KGS_CAT_DE.get(k.game_category, k.game_category)} · {k.municipality}", E=rd(k.E, 0), N=rd(k.N, 0), search=True, w=1))
 for _, h in hyd.sort_values("capacity_mw", ascending=False).head(80).iterrows():
-    FEAT.append(dict(n=f"{h['name']} (hydro)", cat=f"Hydropower · {h.capacity_mw:.0f} MW", E=rd(h.E, 0), N=rd(h.N, 0), search=True, w=h.capacity_mw))
+    FEAT.append(dict(n=f"{h['name']} (Wasserkraft)", cat=f"Wasserkraft · {nf(h.capacity_mw)} MW", E=rd(h.E, 0), N=rd(h.N, 0), search=True, w=h.capacity_mw))
 
 # ---------------------------------------------------------------- lines
 def lines_of(gdf, wcol=None, wmap=None, tol=None):
@@ -1041,13 +1129,13 @@ Mx["name_c"] = np.where(Mx.name.str.endswith(")"), Mx.name, Mx.name + " (" + Mx.
 canton_df = pd.DataFrame(CIVS).set_index("canton")
 ADV = []
 nat_gdp = gl.loc["CH"].gdp_mchf if "CH" in gl.index else canton_df.gdp_mchf.sum()
-ADV.append(dict(id="economic", name="Economic Advisor", icon="💰", color="#f2c94c", lens="gdp", lens_name="Gold",
-    quote=f"Our treasury: {nat_gdp/1000:,.0f} bn CHF of GDP in {GDP_YEAR}. Basel-Stadt and Zug mint more gold per citizen than anyone.",
+ADV.append(dict(id="economic", name="Wirtschaftsberater", icon="💰", color="#f2c94c", lens="gdp", lens_name="Gold",
+    quote=f"Unsere Schatzkammer: {nf(nat_gdp/1000)} Mrd. CHF BIP im Jahr {GDP_YEAR}. Basel-Stadt und Zug prägen mehr Gold pro Bürger als alle anderen.",
     sections=[
-        dict(title="GDP per head by civilization", bars=[dict(label=r.name, v=r.gdp_pc, color=r.color, txt=f"{r.gdp_pc:,.0f}") for _, r in canton_df.sort_values("gdp_pc", ascending=False).iterrows() if r.gdp_pc], source=f"BFS cantonal GDP {GDP_YEAR}"),
-        dict(title="Richest municipalities (net income per taxpayer)", table=top_table(Mx[Mx.taxpayers >= 500].sort_values("net_income_per_taxpayer", ascending=False), ["name_c", "net_income_per_taxpayer", "millionaire_share_pct"], ["Municipality", "CHF / taxpayer", "% >1M"], 15), source="ESTV 2023"),
-        dict(title="Largest job centres", table=top_table(Mx.sort_values("jobs", ascending=False), ["name_c", "jobs", "jobs_per_resident"], ["Municipality", "Jobs", "Jobs/resident"], 15), source="STATENT 2024"),
-        dict(title="Unemployment by canton (2025)", bars=[dict(label=c, v=float(v), txt=f"{v:.1f}%") for c, v in unemp.unemployment_rate_pct.drop("CH", errors="ignore").sort_values(ascending=False).items()], source="SECO"),
+        dict(title="BIP pro Kopf nach Zivilisation", bars=[dict(label=r.name, v=r.gdp_pc, color=r.color, txt=nf(r.gdp_pc)) for _, r in canton_df.sort_values("gdp_pc", ascending=False).iterrows() if r.gdp_pc], source=f"BFS kantonales BIP {GDP_YEAR}"),
+        dict(title="Reichste Gemeinden (Reineinkommen pro Steuerpflichtigen)", table=top_table(Mx[Mx.taxpayers >= 500].sort_values("net_income_per_taxpayer", ascending=False), ["name_c", "net_income_per_taxpayer", "millionaire_share_pct"], ["Gemeinde", "CHF / Steuerpflichtigen", "% >1 Mio."], 15), source="ESTV 2023"),
+        dict(title="Grösste Arbeitsplatzzentren", table=top_table(Mx.sort_values("jobs", ascending=False), ["name_c", "jobs", "jobs_per_resident"], ["Gemeinde", "Arbeitsplätze", "Arbeitsplätze/Einw."], 15), source="STATENT 2024"),
+        dict(title="Arbeitslosigkeit nach Kanton (2025)", bars=[dict(label=c, v=float(v), txt=f"{v:.1f}%") for c, v in unemp.unemployment_rate_pct.drop("CH", errors="ignore").sort_values(ascending=False).items()], source="SECO"),
     ]))
 def lq_table(codes, title, icon, src="STATENT 2024", n=12):
     j = NG.reindex(columns=codes).fillna(0).sum(1)
@@ -1055,105 +1143,231 @@ def lq_table(codes, title, icon, src="STATENT 2024", n=12):
     nat = nat_noga.reindex(codes).fillna(0).sum() / nat_jobs
     df = pd.DataFrame({"jobs": j, "share": 100 * j / tot_, "lq": (j / tot_) / nat}).join(Mx[["name_c"]])
     df = df[df.jobs >= 200].sort_values("jobs", ascending=False)
-    return dict(title=f"{icon} {title}", table=top_table(df, ["name_c", "jobs", "share", "lq"], ["Municipality", "Jobs", "% local jobs", "× Swiss share"], n), source=src)
-ADV.append(dict(id="industry", name="Industry Advisor", icon="⚙️", color="#d98c3a", lens="industry", lens_name="Industry share",
-    quote="Pharma on the Rhine, watches in the Jura arc, machines everywhere in between.",
-    sections=[lq_table([21], "Pharmaceuticals (NOGA 21)", "💊"), lq_table([26], "Watches & electronics (NOGA 26)", "⌚"), lq_table([28, 25, 27, 29, 30], "Machinery & metal", "⚙️"),
-              lq_table([10, 11], "Food & chocolate", "🍫"), lq_table([64, 66], "Banking", "🏦"), lq_table([46], "Wholesale & commodity trading", "📦")]))
+    return dict(title=f"{icon} {title}", table=top_table(df, ["name_c", "jobs", "share", "lq"], ["Gemeinde", "Arbeitsplätze", "% der lokalen Arbeitsplätze", "× Schweizer Anteil"], n), source=src)
+ADV.append(dict(id="industry", name="Industrieberater", icon="⚙️", color="#d98c3a", lens="industry", lens_name="Industrieanteil",
+    quote="Pharma am Rhein, Uhren im Jurabogen, Maschinen überall dazwischen.",
+    sections=[lq_table([21], f"{noga_lab[21]} (NOGA 21)", "💊"), lq_table([26], "Uhren & Elektronik (NOGA 26)", "⌚"), lq_table([28, 25, 27, 29, 30], "Maschinen & Metall", "⚙️"),
+              lq_table([10, 11], "Nahrungsmittel & Schokolade", "🍫"), lq_table([64, 66], "Banken", "🏦"), lq_table([46], "Grosshandel & Rohstoffhandel", "📦")]))
 sci_df = uni.sort_values("students", ascending=False)
-ADV.append(dict(id="science", name="Science Advisor", icon="🧪", color="#4fa8e8", lens="science", lens_name="Science",
-    quote=f"{uni.students.sum():,.0f} students at {len(uni)} institutions. ETH and EPFL are our Great Libraries.",
-    sections=[dict(title="Higher-education institutions by students", table=dict(cols=["Institution", "Type", "Students", "Spending (M CHF)"], rows=[dict(c=[u["name"], u.type, int(u.students) if pd.notna(u.students) else "—", round(u.expenditure_chf / 1e6) if pd.notna(u.expenditure_chf) else "—"], go=str(int(u.bfs_nr)) if pd.notna(u.bfs_nr) else None) for _, u in sci_df.iterrows()]), source="BFS SHIS 2025/26, BFS university finance"),
-              lq_table([72], "Research & development (NOGA 72)", "🔬"), lq_table([62, 63], "IT services", "💻"),
-              dict(title="Tertiary degrees by district (25+)", table=top_table(edu.set_index("district").sort_values("tertiary_pct", ascending=False).assign(name_c=lambda d: d.index), ["name_c", "tertiary_pct"], ["District", "% tertiary"], 15, go=None), source="BFS structural survey 2022–2024")]))
+ADV.append(dict(id="science", name="Wissenschaftsberater", icon="🧪", color="#4fa8e8", lens="science", lens_name="Wissenschaft",
+    quote=f"{nf(uni.students.sum())} Studierende an {len(uni)} Hochschulen. ETH und EPFL sind unsere Grossen Bibliotheken.",
+    sections=[dict(title="Hochschulen nach Studierenden", table=dict(cols=["Hochschule", "Typ", "Studierende", "Aufwand (Mio. CHF)"], rows=[dict(c=[u["name"], UNI_TYPE_DE.get(u.type, u.type), int(u.students) if pd.notna(u.students) else "—", round(u.expenditure_chf / 1e6) if pd.notna(u.expenditure_chf) else "—"], go=str(int(u.bfs_nr)) if pd.notna(u.bfs_nr) else None) for _, u in sci_df.iterrows()]), source="BFS SHIS 2025/26, BFS Finanzen der Hochschulen"),
+              lq_table([72], f"{noga_lab[72]} (NOGA 72)", "🔬"), lq_table([62, 63], "IT-Dienstleistungen", "💻"),
+              dict(title="Tertiärabschlüsse nach Verwaltungsbezirk (25+)", table=top_table(edu.set_index("district").sort_values("tertiary_pct", ascending=False).assign(name_c=lambda d: d.index), ["name_c", "tertiary_pct"], ["Verwaltungsbezirk", "% tertiär"], 15, go=None), source="BFS Strukturerhebung 2022–2024")]))
 cult_df = kgs.groupby("bfs_nr").size().rename("objects").to_frame().join(Mx[["name_c", "pop"]]).join(kgs[kgs.category == "A"].groupby("bfs_nr").size().rename("a"))
-ADV.append(dict(id="culture", name="Culture Advisor", icon="🎭", color="#c77ddb", lens="culture", lens_name="Culture",
-    quote=f"{len(kgs):,} objects of cultural property, {int((kgs.category=='A').sum()):,} of national significance, and {len(unesco)} World Heritage sites.",
-    sections=[dict(title="Most national-significance (A) cultural property", table=top_table(cult_df.sort_values("a", ascending=False), ["name_c", "a", "objects"], ["Municipality", "A objects", "All objects"], 15), source="BABS KGS inventory 2026"),
-              dict(title="Cultural property by type", bars=[dict(label=k, v=int(v), txt=f"{v:,}") for k, v in kgs.game_category.value_counts().items()], source="BABS KGS inventory 2026"),
-              dict(title="UNESCO World Heritage", table=dict(cols=["Site", "Type", "Year"], rows=[dict(c=[u["name"], u.type, int(u.inscription_year)]) for _, u in unesco.sort_values("inscription_year").iterrows()]), source="UNESCO"),
-              dict(title="Hotel overnight stays 2025", table=top_table(Mx.sort_values("hotel_overnight_stays", ascending=False), ["name_c", "hotel_overnight_stays", "hotel_bed_occupancy_pct"], ["Municipality", "Nights", "Bed occ. %"], 15), source="BFS HESTA 2025")]))
-ADV.append(dict(id="faith", name="Religious Advisor", icon="🙏", color="#e8e3c4", lens="faith_pts", lens_name="Faith",
-    quote="A Catholic and a Reformed half, a growing 'none' — and over 2,600 churches, chapels and monasteries in the heritage inventory.",
-    sections=[dict(title="Religious affiliation by civilization (15+, 2024)", table=dict(cols=["Canton", "Catholic %", "Reformed %", "Muslim %", "None %"], rows=[dict(c=[c, round(r.catholic_pct, 1), round(r.reformed_pct, 1), round(r.muslim_pct, 1), round(r.none_pct, 1)]) for c, r in rel.sort_values("none_pct", ascending=False).iterrows()]), source="BFS structural survey 2024"),
-              dict(title="Most sacred heritage (KGS churches, monasteries, chapels)", table=top_table(kgs[kgs.game_category == "faith"].groupby("bfs_nr").size().rename("n").to_frame().join(Mx[["name_c"]]).sort_values("n", ascending=False), ["name_c", "n"], ["Municipality", "Objects"], 15), source="BABS KGS inventory 2026")]))
+ADV.append(dict(id="culture", name="Kulturberater", icon="🎭", color="#c77ddb", lens="culture", lens_name="Kultur",
+    quote=f"{nf(len(kgs))} Kulturgüter, davon {nf(int((kgs.category=='A').sum()))} von nationaler Bedeutung, und {len(unesco)} UNESCO-Welterbestätten.",
+    sections=[dict(title="Meiste Kulturgüter von nationaler Bedeutung (A)", table=top_table(cult_df.sort_values("a", ascending=False), ["name_c", "a", "objects"], ["Gemeinde", "A-Objekte", "Alle Objekte"], 15), source="BABS KGS-Inventar 2026"),
+              dict(title="Kulturgüter nach Art", bars=[dict(label=KGS_CAT_DE.get(k, k), v=int(v), txt=nf(v)) for k, v in kgs.game_category.value_counts().items()], source="BABS KGS-Inventar 2026"),
+              dict(title="UNESCO-Welterbe", table=dict(cols=["Stätte", "Art", "Jahr"], rows=[dict(c=[UNESCO_NAME_DE.get(u["name"], u["name"]), UNESCO_TYPE_DE.get(u.type, u.type), int(u.inscription_year)]) for _, u in unesco.sort_values("inscription_year").iterrows()]), source="UNESCO"),
+              dict(title="Hotelübernachtungen 2025", table=top_table(Mx.sort_values("hotel_overnight_stays", ascending=False), ["name_c", "hotel_overnight_stays", "hotel_bed_occupancy_pct"], ["Gemeinde", "Übernachtungen", "Bettenauslastung %"], 15), source="BFS HESTA 2025")]))
+ADV.append(dict(id="faith", name="Religionsberater", icon="🙏", color="#e8e3c4", lens="faith_pts", lens_name="Glaube",
+    quote="Eine katholische und eine reformierte Hälfte, ein wachsender Anteil Konfessionsloser – und über 2’600 Kirchen, Kapellen und Klöster im Kulturgüterinventar.",
+    sections=[dict(title="Religionszugehörigkeit nach Zivilisation (15+, 2024)", table=dict(cols=["Kanton", "Katholisch %", "Reformiert %", "Muslimisch %", "Konfessionslos %"], rows=[dict(c=[c, round(r.catholic_pct, 1), round(r.reformed_pct, 1), round(r.muslim_pct, 1), round(r.none_pct, 1)]) for c, r in rel.sort_values("none_pct", ascending=False).iterrows()]), source="BFS Strukturerhebung 2024"),
+              dict(title="Meiste sakrale Kulturgüter (KGS: Kirchen, Klöster, Kapellen)", table=top_table(kgs[kgs.game_category == "faith"].groupby("bfs_nr").size().rename("n").to_frame().join(Mx[["name_c"]]).sort_values("n", ascending=False), ["name_c", "n"], ["Gemeinde", "Objekte"], 15), source="BABS KGS-Inventar 2026")]))
 gdp_e = pw.copy()
 cap_cat = pp.groupby("main_category").capacity_kw.sum().sort_values(ascending=False) / 1000 if "main_category" in pp else pp.groupby("category").capacity_kw.sum() / 1000
-ADV.append(dict(id="energy", name="Energy Advisor", icon="⚡", color="#f2c94c", lens="energy", lens_name="Power plants",
-    quote="Water is our oil: the dams of the Alps, four reactors on the Aare and Rhine, and a solar roof on every second barn.",
-    sections=[dict(title="Installed capacity by technology (plants in list, MW)", bars=[dict(label=str(k), v=float(v), txt=f"{v:,.0f}") for k, v in cap_cat.items()], source="BFE register (plants ≥1 MW + all non-solar)"),
-              dict(title="Largest hydropower plants", table=dict(cols=["Plant", "Type", "MW", "GWh/yr"], rows=[dict(c=[h["name"], h.type, round(h.capacity_mw), round(h.production_gwh)]) for _, h in hyd.sort_values("production_gwh", ascending=False).head(15).iterrows()]), source="BFE WASTA 2025"),
-              dict(title="Nuclear plants", table=dict(cols=["Plant", "MW net", "GWh 2025"], rows=[dict(c=[n["name"], n.net_capacity_mw, n.net_production_gwh_2025 if pd.notna(n.net_production_gwh_2025) else "—"]) for _, n in nuc.iterrows()]), source="ENSI"),
-              dict(title="Solar champions (W per resident)", table=top_table(Mx[Mx["pop"] >= 1000].assign(solar_w=lambda d: d.power_solar_kw / d["pop"] * 1000).sort_values("solar_w", ascending=False), ["name_c", "solar_w", "power_n_solar"], ["Municipality", "W/resident", "Installations"], 15), source="BFE register")]))
+ADV.append(dict(id="energy", name="Energieberater", icon="⚡", color="#f2c94c", lens="energy", lens_name="Kraftwerke",
+    quote="Wasser ist unser Öl: die Staumauern der Alpen, vier Reaktoren an Aare und Rhein und ein Solardach auf jeder zweiten Scheune.",
+    sections=[dict(title="Installierte Leistung nach Technologie (erfasste Anlagen, MW)", bars=[dict(label=POWER_CAT_DE.get(str(k), str(k)), v=float(v), txt=nf(v)) for k, v in cap_cat.items()], source="BFE-Register (Anlagen ≥1 MW + alle Nicht-Solaranlagen)"),
+              dict(title="Grösste Wasserkraftwerke", table=dict(cols=["Kraftwerk", "Typ", "MW", "GWh/Jahr"], rows=[dict(c=[h["name"], HYD_TYPE_DE.get(h.type, h.type), round(h.capacity_mw), round(h.production_gwh)]) for _, h in hyd.sort_values("production_gwh", ascending=False).head(15).iterrows()]), source="BFE WASTA 2025"),
+              dict(title="Kernkraftwerke", table=dict(cols=["Kraftwerk", "MW netto", "GWh 2025"], rows=[dict(c=[n["name"], n.net_capacity_mw, n.net_production_gwh_2025 if pd.notna(n.net_production_gwh_2025) else "—"]) for _, n in nuc.iterrows()]), source="ENSI"),
+              dict(title="Solar-Spitzenreiter (W pro Einwohner)", table=top_table(Mx[Mx["pop"] >= 1000].assign(solar_w=lambda d: d.power_solar_kw / d["pop"] * 1000).sort_values("solar_w", ascending=False), ["name_c", "solar_w", "power_n_solar"], ["Gemeinde", "W/Einw.", "Anlagen"], 15), source="BFE-Register")]))
 ac = pd.read_csv(P / "alpine_crossings.csv")
-ADV.append(dict(id="trade", name="Trade & Transport Advisor", icon="🚆", color="#90a4ae", lens="rail", lens_name="Rail passengers",
-    quote=f"Zürich HB alone sees {stations.pax_daily_avg.max():,.0f} passengers a day. Freight crosses the Alps by rail through the base tunnels.",
-    sections=[dict(title="Busiest stations (per day)", table=dict(cols=["Station", "Passengers/day"], rows=[dict(c=[s["name"], int(s.pax_daily_avg)], go=str(int(s.bfs_nr)) if pd.notna(s.bfs_nr) else None) for _, s in stations.dropna(subset=["pax_daily_avg"]).sort_values("pax_daily_avg", ascending=False).head(15).iterrows()]), source="SBB"),
-              dict(title="Airports (passengers 2025)", table=dict(cols=["Airport", "IATA", "Passengers 2025"], rows=[dict(c=[a["name"], a.iata if isinstance(a.iata, str) else "", int(a.passengers_2025) if pd.notna(a.passengers_2025) else "—"]) for _, a in airports.sort_values("passengers_2025", ascending=False).iterrows()]), source="BFS civil aviation 2025"),
-              dict(title="Rhine ports (tonnes)", table=dict(cols=list(ports.columns[:1]) + [c for c in ports.columns if c.startswith("total")], rows=[dict(c=[r_[ports.columns[0]]] + [int(r_[c]) if pd.notna(r_[c]) else "—" for c in ports.columns if c.startswith("total")]) for _, r_ in ports.iterrows()]), source="Port of Switzerland"),
-              dict(title="Alpine freight crossings", table=dict(cols=[c for c in ac.columns if c not in ("E", "N", "source")][:6], rows=[dict(c=[(v if not isinstance(v, float) else (round(v) if pd.notna(v) else "—")) for v in r_[[c for c in ac.columns if c not in ("E", "N", "source")][:6]].tolist()]) for _, r_ in ac.iterrows()]), source="BAV Alpine crossing report 2025")]))
-ADV.append(dict(id="military", name="Military Advisor", icon="🛡", color="#c0392b", lens="military", lens_name="Military sites",
-    quote=f"Armed neutrality: {len(mil)} facilities in the military sectoral plan, {int((mil.type=='air_base').sum())} air bases.",
-    sections=[dict(title="Facilities by type", bars=[dict(label=k.replace("_", " "), v=int(v), txt=str(v)) for k, v in mil.type.value_counts().items()], source="VBS Sachplan Militär"),
-              dict(title="Air bases", table=dict(cols=["Base"], rows=[dict(c=[r_["name"]]) for _, r_ in mil[mil.type == "air_base"].iterrows()]), source="VBS"),
-              dict(title="Training areas (Waffenplätze)", table=dict(cols=["Facility"], rows=[dict(c=[r_["name"]]) for _, r_ in mil[mil.type == "training_area"].iterrows()]), source="VBS")]))
-ADV.append(dict(id="foreign", name="Foreign Advisor", icon="🕊", color="#4fa8e8", lens="foreign_pct", lens_name="Foreign nationals",
-    quote="Geneva hosts the world: about 29,000 people work for international organisations there (OCSTAT 2025).",
-    sections=[dict(title="International organisations (Geneva)", table=dict(cols=["Abbr.", "Organisation", "Type"], rows=[dict(c=[o.abbr, o["name"], o.type]) for _, o in io.iterrows()]), source="OCSTAT 2025 (coordinates geocoded from addresses)"),
-              dict(title="Highest share of foreign nationals (2025)", table=top_table(Mx[Mx["pop"] >= 2000].sort_values("foreign_pct_2025", ascending=False), ["name_c", "foreign_pct_2025"], ["Municipality", "% foreign"], 15), source="STATPOP 2025"),
-              dict(title="Popular votes: national result", bars=[dict(label=f"{r_.title_en} ({str(r_.date)[:4]})", v=float(r_.yes_pct), color="#4caf50" if r_.accepted else "#c0392b", txt=f"{r_.yes_pct:.1f}%") for _, r_ in vidx.iterrows()], source="Federal Chancellery")]))
-ADV.append(dict(id="domestic", name="Domestic Advisor", icon="🏠", color="#7cc455", lens="pop_density", lens_name="Population",
-    quote=f"{M['pop'].sum():,.0f} citizens in {len(M):,} municipalities, four languages, and almost no empty homes in the cities.",
-    sections=[dict(title="Largest cities", table=top_table(Mx.sort_values("pop", ascending=False), ["name_c", "pop", "foreign_pct_2025", "age_65p_pct_2025"], ["City", "Residents", "% foreign", "% 65+"], 20), source="swissBOUNDARIES3D / STATPOP 2025"),
-              dict(title="Languages (municipalities' official language)", bars=[dict(label=LANG_LABEL[k], v=float(v), txt=f"{v:,.0f}") for k, v in M.groupby("lang")["pop"].sum().sort_values(ascending=False).items()], source="BFS language regions"),
-              dict(title="Tightest housing (lowest vacancy, ≥10k residents)", table=top_table(Mx[Mx["pop"] >= 10000].sort_values("vacancy_rate_pct"), ["name_c", "vacancy_rate_pct", "pop"], ["Municipality", "Vacancy %", "Residents"], 15), source="BFS 2026"),
-              dict(title="Oldest municipalities (≥1000 residents)", table=top_table(Mx[Mx["pop"] >= 1000].sort_values("age_65p_pct_2025", ascending=False), ["name_c", "age_65p_pct_2025"], ["Municipality", "% 65+"], 15), source="STATPOP 2025")]))
-ADV.append(dict(id="disaster", name="Disaster Advisor", icon="🌋", color="#e8643a", lens="quakes", lens_name="Earthquakes",
-    quote=f"Basel 1356 (Mw 6.6) is our worst recorded quake; avalanches have killed {int(av.dead.sum()):,} people since 1970.",
-    sections=[dict(title="Strongest earthquakes in the catalogue", table=dict(cols=["Year", "Magnitude", "Place"], rows=[dict(c=[str(e.time)[:10], round(e.magnitude, 1), e.place if isinstance(e.place, str) else ""]) for _, e in eq.sort_values("magnitude", ascending=False).head(15).iterrows()]), source="SED ECOS-09 + instrumental catalogue"),
-              dict(title="Avalanche deaths by canton (since 1970/71)", bars=[dict(label=str(k), v=float(v), txt=str(int(v))) for k, v in av.groupby("canton").dead.sum().sort_values(ascending=False).head(12).items()], source="SLF"),
-              dict(title="Natural-hazard deaths by decade", bars=[dict(label=f"{int(d)}s", v=float(v), txt=str(int(v))) for d, v in pd.read_csv(P / "natural_hazard_fatalities_by_year.csv").assign(dec=lambda d: d.year // 10 * 10).groupby("dec").total.sum().items()], source="WSL natural hazard fatalities database")]))
-ADV.append(dict(id="land", name="Land & Food Advisor", icon="🌾", color="#7cc455", lens="farmland", lens_name="Farmland",
-    quote=f"{int(M.farms.sum()):,} farms and {int(M.cattle.sum()):,} cattle. Alpine pastures give us cheese; the Lavaux and Valais give us wine.",
-    sections=[dict(title="Land cover of Switzerland", bars=[dict(label=LC_GROUPS[k][0], v=float(cnt[:, k].sum() / cnt.sum() * 100), color=LC_GROUPS[k][1], txt=f"{cnt[:, k].sum() / cnt.sum() * 100:.1f}%") for k in range(len(LC_GROUPS))], source="BFS Arealstatistik"),
-              dict(title="Most cattle", table=top_table(Mx.sort_values("cattle", ascending=False), ["name_c", "cattle", "farms"], ["Municipality", "Cattle", "Farms"], 15), source="BFS farm census 2025"),
-              dict(title="Most organic (≥ 20 farms)", table=top_table(Mx[Mx.farms >= 20].sort_values("organic_share_pct", ascending=False), ["name_c", "organic_share_pct", "farms"], ["Municipality", "% organic area", "Farms"], 15), source="BFS farm census 2025"),
-              dict(title="Resources on the map", bars=[dict(label=RES_NAMES[k], v=int((res == k).sum()), txt=str(int((res == k).sum()))) for k in range(8)], source="SwissCiv rules (see ?)")]))
+ac_cols = [c for c in ["crossing", "mode", "heavy_goods_vehicles_2024", "heavy_goods_vehicles_2025", "rail_net_tonnes_2024", "rail_net_tonnes_2025"] if c in ac.columns]
+ac_val = {"crossing": lambda v: AC_NAME_DE.get(v, v), "mode": lambda v: AC_MODE_DE.get(v, v)}
+ADV.append(dict(id="trade", name="Handels- & Verkehrsberater", icon="🚆", color="#90a4ae", lens="rail", lens_name="Bahnpassagiere",
+    quote=f"Allein Zürich HB zählt {nf(stations.pax_daily_avg.max())} Passagiere pro Tag. Der Güterverkehr quert die Alpen auf der Schiene durch die Basistunnel.",
+    sections=[dict(title="Meistfrequentierte Bahnhöfe (pro Tag)", table=dict(cols=["Bahnhof", "Passagiere/Tag"], rows=[dict(c=[s["name"], int(s.pax_daily_avg)], go=str(int(s.bfs_nr)) if pd.notna(s.bfs_nr) else None) for _, s in stations.dropna(subset=["pax_daily_avg"]).sort_values("pax_daily_avg", ascending=False).head(15).iterrows()]), source="SBB"),
+              dict(title="Flughäfen (Passagiere 2025)", table=dict(cols=["Flughafen", "IATA", "Passagiere 2025"], rows=[dict(c=[a["name"], a.iata if isinstance(a.iata, str) else "", int(a.passengers_2025) if pd.notna(a.passengers_2025) else "—"]) for _, a in airports.sort_values("passengers_2025", ascending=False).iterrows()]), source="BFS Zivilluftfahrt 2025"),
+              dict(title="Rheinhäfen (Tonnen)", table=dict(cols=["Hafen"] + [f"Total t {c[-4:]}" for c in ports.columns if c.startswith("total")], rows=[dict(c=[r_[ports.columns[0]]] + [int(r_[c]) if pd.notna(r_[c]) else "—" for c in ports.columns if c.startswith("total")]) for _, r_ in ports.iterrows()]), source="Schweizerische Rheinhäfen"),
+              dict(title="Alpenquerender Güterverkehr", table=dict(cols=[AC_COL_DE.get(c, c) for c in ac_cols], rows=[dict(c=[(ac_val[c](v) if c in ac_val else v) if not isinstance(v, float) else (round(v) if pd.notna(v) else "—") for c, v in zip(ac_cols, r_[ac_cols].tolist())]) for _, r_ in ac.iterrows()]), source="BAV Verlagerungsbericht / Alpinfo 2025")]))
+ADV.append(dict(id="military", name="Militärberater", icon="🛡", color="#c0392b", lens="military", lens_name="Militärstandorte",
+    quote=f"Bewaffnete Neutralität: {len(mil)} Anlagen im Sachplan Militär, davon {int((mil.type=='air_base').sum())} Militärflugplätze.",
+    sections=[dict(title="Anlagen nach Typ", bars=[dict(label=MIL_TYPE_DE.get(k, k.replace("_", " ")), v=int(v), txt=str(v)) for k, v in mil.type.value_counts().items()], source="VBS Sachplan Militär"),
+              dict(title="Militärflugplätze", table=dict(cols=["Flugplatz"], rows=[dict(c=[r_["name"]]) for _, r_ in mil[mil.type == "air_base"].iterrows()]), source="VBS"),
+              dict(title="Waffenplätze", table=dict(cols=["Anlage"], rows=[dict(c=[r_["name"]]) for _, r_ in mil[mil.type.str.startswith("training_area")].iterrows()]), source="VBS")]))
+ADV.append(dict(id="foreign", name="Aussenberater", icon="🕊", color="#4fa8e8", lens="foreign_pct", lens_name="Ausländer",
+    quote="Genf beherbergt die Welt: rund 29’000 Menschen arbeiten dort für internationale Organisationen (OCSTAT 2025).",
+    sections=[dict(title="Internationale Organisationen (Genf)", table=dict(cols=["Abk.", "Organisation", "Typ"], rows=[dict(c=[o.abbr, IO_NAME_DE.get(o["name"], o["name"]), IO_TYPE_DE.get(o.type, o.type)]) for _, o in io.iterrows()]), source="OCSTAT 2025 (Koordinaten aus Adressen geokodiert)"),
+              dict(title="Höchster Ausländeranteil (2025)", table=top_table(Mx[Mx["pop"] >= 2000].sort_values("foreign_pct_2025", ascending=False), ["name_c", "foreign_pct_2025"], ["Gemeinde", "% Ausländer"], 15), source="STATPOP 2025"),
+              dict(title="Volksabstimmungen: Ergebnis Schweiz", bars=[dict(label=f"{vote_short(r_)} ({str(r_.date)[:4]})", v=float(r_.yes_pct), color="#4caf50" if r_.accepted else "#c0392b", txt=f"{r_.yes_pct:.1f}%") for _, r_ in vidx.iterrows()], source="Bundeskanzlei")]))
+ADV.append(dict(id="domestic", name="Innenberater", icon="🏠", color="#7cc455", lens="pop_density", lens_name="Bevölkerung",
+    quote=f"{nf(M['pop'].sum())} Bürger in {nf(len(M))} Gemeinden, vier Sprachen und in den Städten kaum leere Wohnungen.",
+    sections=[dict(title="Grösste Städte", table=top_table(Mx.sort_values("pop", ascending=False), ["name_c", "pop", "foreign_pct_2025", "age_65p_pct_2025"], ["Stadt", "Einwohner", "% Ausländer", "% 65+"], 20), source="swissBOUNDARIES3D / STATPOP 2025"),
+              dict(title="Sprachen (Amtssprache der Gemeinden)", bars=[dict(label=LANG_LABEL[k], v=float(v), txt=nf(v)) for k, v in M.groupby("lang")["pop"].sum().sort_values(ascending=False).items()], source="BFS Sprachgebiete"),
+              dict(title="Knappster Wohnraum (tiefste Leerwohnungsziffer, ≥10’000 Einwohner)", table=top_table(Mx[Mx["pop"] >= 10000].sort_values("vacancy_rate_pct"), ["name_c", "vacancy_rate_pct", "pop"], ["Gemeinde", "Leerwohnungen %", "Einwohner"], 15), source="BFS 2026"),
+              dict(title="Älteste Gemeinden (≥1’000 Einwohner)", table=top_table(Mx[Mx["pop"] >= 1000].sort_values("age_65p_pct_2025", ascending=False), ["name_c", "age_65p_pct_2025"], ["Gemeinde", "% 65+"], 15), source="STATPOP 2025")]))
+ADV.append(dict(id="disaster", name="Katastrophenberater", icon="🌋", color="#e8643a", lens="quakes", lens_name="Erdbeben",
+    quote=f"Basel 1356 (Mw 6.6) ist unser schwerstes überliefertes Erdbeben; Lawinen haben seit 1970 {nf(int(av.dead.sum()))} Menschen getötet.",
+    sections=[dict(title="Stärkste Erdbeben im Katalog", table=dict(cols=["Datum", "Magnitude", "Ort"], rows=[dict(c=[str(e.time)[:10], round(e.magnitude, 1), e.place if isinstance(e.place, str) else ""]) for _, e in eq.sort_values("magnitude", ascending=False).head(15).iterrows()]), source="SED ECOS-09 + instrumenteller Katalog"),
+              dict(title="Lawinentote nach Kanton (seit 1970/71)", bars=[dict(label=str(k), v=float(v), txt=str(int(v))) for k, v in av.groupby("canton").dead.sum().sort_values(ascending=False).head(12).items()], source="SLF"),
+              dict(title="Todesopfer durch Naturgefahren nach Jahrzehnt", bars=[dict(label=f"{int(d)}er", v=float(v), txt=str(int(v))) for d, v in pd.read_csv(P / "natural_hazard_fatalities_by_year.csv").assign(dec=lambda d: d.year // 10 * 10).groupby("dec").total.sum().items()], source="WSL-Datenbank der Todesfälle durch Naturgefahren")]))
+ADV.append(dict(id="land", name="Land- & Ernährungsberater", icon="🌾", color="#7cc455", lens="farmland", lens_name="Landwirtschaftsfläche",
+    quote=f"{nf(int(M.farms.sum()))} Landwirtschaftsbetriebe und {nf(int(M.cattle.sum()))} Rinder. Die Alpweiden geben uns Käse, das Lavaux und das Wallis Wein.",
+    sections=[dict(title="Bodenbedeckung der Schweiz", bars=[dict(label=LC_GROUPS[k][0], v=float(cnt[:, k].sum() / cnt.sum() * 100), color=LC_GROUPS[k][1], txt=f"{cnt[:, k].sum() / cnt.sum() * 100:.1f}%") for k in range(len(LC_GROUPS))], source="BFS Arealstatistik"),
+              dict(title="Meiste Rinder", table=top_table(Mx.sort_values("cattle", ascending=False), ["name_c", "cattle", "farms"], ["Gemeinde", "Rinder", "Betriebe"], 15), source="BFS Landwirtschaftliche Strukturerhebung 2025"),
+              dict(title="Höchster Bio-Anteil (≥ 20 Betriebe)", table=top_table(Mx[Mx.farms >= 20].sort_values("organic_share_pct", ascending=False), ["name_c", "organic_share_pct", "farms"], ["Gemeinde", "% Bio-Fläche", "Betriebe"], 15), source="BFS Landwirtschaftliche Strukturerhebung 2025"),
+              dict(title="Ressourcen auf der Karte", bars=[dict(label=RES_NAMES[k], v=int((res == k).sum()), txt=str(int((res == k).sum()))) for k in range(8)], source="SwissCiv-Regeln (siehe ?)")]))
 
 # ---------------------------------------------------------------- guided tour (all captions from the data above)
-def wfind(prefix):
-    return next((w for w in WONDERS if w["name"].startswith(prefix)), None)
+def wfind(part):
+    return next((w for w in WONDERS if part in w["name"]), None)
 TOUR = []
 def stop(E, N, scale, title, text, lens="terrain", city=None):
     TOUR.append(dict(E=rd(E, 0), N=rd(N, 0), scale=scale, title=title, text=text, lens=lens, city=city))
-stop(2660000, 1185000, None, "SwissCiv", f"{NH:,} tiles, {len(M):,} municipalities, 26 civilizations, {M['pop'].sum()/1e6:.2f} M citizens. Every tile is real data.")
+stop(2660000, 1185000, None, "SwissCiv", f"{nf(NH)} Felder, {nf(len(M))} Gemeinden, 26 Zivilisationen, {M['pop'].sum()/1e6:.2f} Mio. Bürger. Jedes Feld beruht auf echten Daten.")
 z = M.loc[261]
-stop(z.E, z.N, 0.02, "Zürich", f"{z.jobs:,.0f} jobs. " + "; ".join(r["highlights"][0] for r in rows if r["bfs_nr"] == 261 and r["highlights"])[:220], "gdp", 261)
+stop(z.E, z.N, 0.02, "Zürich", f"{nf(z.jobs)} Arbeitsplätze. " + "; ".join(r["highlights"][0] for r in rows if r["bfs_nr"] == 261 and r["highlights"])[:220], "gdp", 261)
 b_ = M.loc[2701]
-stop(b_.E, b_.N, 0.02, "Basel: Pharma Campus", next((d_["why"] for d_ in districts_for(2701) if "Pharma" in d_["name"]), ""), "pharma", 2701)
+stop(b_.E, b_.N, 0.02, "Basel: Pharma-Campus", next((d_["why"] for d_ in districts_for(2701) if "Pharma" in d_["name"]), ""), "pharma", 2701)
 jura = M[M.name == "La Chaux-de-Fonds"]
 if len(jura):
     j_ = jura.iloc[0]
-    stop(j_.E, j_.N, 0.012, "The Watch Valley", next((d_["why"] for d_ in districts_for(int(jura.index[0])) if "Watch" in d_["name"]), ""), "watches", int(jura.index[0]))
+    stop(j_.E, j_.N, 0.012, "Das Watch Valley", next((d_["why"] for d_ in districts_for(int(jura.index[0])) if "Uhrmacher" in d_["name"]), ""), "watches", int(jura.index[0]))
 gv = M[M.name == "Genève"]
 if len(gv):
     g_ = gv.iloc[0]
-    stop(g_.E, g_.N, 0.02, "Geneva: Diplomatic Quarter", "Home of the UN Office, ICRC, WHO and WTO; about 29,000 people work for international organisations (OCSTAT 2025).", "foreign_pct", int(gv.index[0]))
+    stop(g_.E, g_.N, 0.02, "Genf: Diplomatenviertel", "Sitz des UNO-Büros, des IKRK, der WHO und der WTO; rund 29’000 Menschen arbeiten für internationale Organisationen (OCSTAT 2025).", "foreign_pct", int(gv.index[0]))
 for pref, lens_ in [("Dufourspitze", "elev"), ("Grosser Aletschgletscher", "glacier"), ("Grande Dixence", "hydro")]:
     w = wfind(pref)
     if w:
         stop(w["E"], w["N"], 0.012, w["name"], w["rule"], lens_)
 w = wfind("Gotthard")
 if w:
-    stop(w["E"], w["N"], 0.008, w["name"], w["rule"] + f" Rail carries most transalpine freight.", "rail")
-stop(2611000, 1267000, 0.008, "Basel 1356", "The strongest earthquake in the catalogue north of the Alps (Mw 6.6). The Disaster lens shows where the ground still moves.", "maxquake")
+    stop(w["E"], w["N"], 0.008, w["name"], w["rule"] + " Die Bahn trägt den Grossteil des alpenquerenden Güterverkehrs.", "rail")
+stop(2611000, 1267000, 0.008, "Basel 1356", "Das stärkste Erdbeben im Katalog nördlich der Alpen (Mw 6.6). Die Ansichten unter «Katastrophen» zeigen, wo die Erde noch bebt.", "maxquake")
 zg = M[M.name == "Zug"]
 if len(zg):
     z_ = zg.iloc[0]
-    stop(z_.E, z_.N, 0.014, "Zug: Trading House", next((d_["why"] for d_ in districts_for(int(zg.index[0])) if "Trading" in d_["name"]), "") or "Highest GDP per head of all cantons.", "income", int(zg.index[0]))
-stop(2660000, 1185000, None, "Röstigraben", "The 2014 mass-immigration vote split the country along language lines. Open the Popular votes lenses to explore.", "vote_" + str(vidx[vidx.title_en.str.contains("immigration", case=False)].vote_id.iloc[0]) if vidx.title_en.str.contains("immigration", case=False).any() else "lang")
+    stop(z_.E, z_.N, 0.014, "Zug: Handelshaus", next((d_["why"] for d_ in districts_for(int(zg.index[0])) if "Handelshaus" in d_["name"]), "") or "Höchstes BIP pro Kopf aller Kantone.", "income", int(zg.index[0]))
+stop(2660000, 1185000, None, "Röstigraben", "Die Abstimmung über die Masseneinwanderungsinitiative 2014 spaltete das Land entlang der Sprachgrenzen. Die Ansichten unter «Volksabstimmungen» laden zum Erkunden ein.", "vote_" + str(vidx[vidx.title_en.str.contains("immigration", case=False)].vote_id.iloc[0]) if vidx.title_en.str.contains("immigration", case=False).any() else "lang")
 
 # ---------------------------------------------------------------- sources
+# German display text for the source list (titles, publishers, units, licences come in English from the fetch scripts' meta files).
+SRC_TITLE_DE = {
+    "agriculture_municipality": "Landwirtschaftliche Strukturerhebung pro Gemeinde 2025",
+    "airports": "Flughäfen und Flugplätze mit Linien- und Charterpassagieren (2019, 2024, 2025)",
+    "alpine_crossings": "Alpenquerender Güterverkehr durch die Schweiz pro Übergang, 2024 und 2025",
+    "arealstatistik": "Arealstatistik Schweiz, letzte Erhebung pro 100-m-Stichprobenpunkt (NOAS04)",
+    "arealstatistik_classes": "Klassenbezeichnungen der Arealstatistik (AS_72 und LC_27)",
+    "avalanche_accidents": "Lawinenunfälle in der Schweiz seit 1970/71 (Unfälle mit erfassten Personen oder Sachschaden)",
+    "cableways": "Seilbahnen mit Bundeskonzession (BAV-Register)",
+    "climate_normals": "Klimamittel 1991–2020 pro SwissMetNet-Station (berechnet aus Jahreswerten von MeteoSchweiz)",
+    "dams": "Talsperren unter Bundesaufsicht",
+    "dem": "Digitales Höhenmodell der Schweiz, 100 m (aus swissALTIregio 10 m umgerechnet)",
+    "earthquakes": "Erdbeben in und um die Schweiz: SED-Katalog (M≥2.0 seit 1975) + historischer Katalog ECOS-09 (M≥4.0)",
+    "education_canton": "Höchste abgeschlossene Ausbildung, Bevölkerung ab 25 Jahren, nach Kanton, 2022–2024 kumuliert",
+    "education_district": "Höchste abgeschlossene Ausbildung, Bevölkerung ab 25 Jahren, nach Verwaltungsbezirk, 2022–2024 kumuliert",
+    "elections_nr2023_municipality": "Nationalratswahlen 2023: Parteistärken (%) und Wahlbeteiligung pro Gemeinde",
+    "gdp_canton": "Kantonales BIP 2011–2024 (zu laufenden Preisen) und BIP pro Kopf",
+    "gemeinden_portraits": "Regionalporträts 2021: Gemeinden – Kennzahlen (alle Gemeinden)",
+    "glaciers": "Schweizerisches Gletscherinventar 2016 (SGI2016), Gletscherumrisse",
+    "gva_canton_branch": "Bruttowertschöpfung nach Kanton und Wirtschaftszweig (NOGA-Abschnittsgruppen)",
+    "hydropower": "Statistik der Wasserkraftanlagen der Schweiz (WASTA) > 300 kW, Stand 2025",
+    "international_orgs": "Internationale Organisationen mit Sitzabkommen in Genf, dazu das Bundeshaus in Bern",
+    "kgs": "Schweizerisches Inventar der Kulturgüter von nationaler (A) und regionaler (B) Bedeutung (KGS-Inventar 2021, kantonale Listen Stand 1.1.2026)",
+    "lakes": "Seen und Stauseen (Hydrografie swissTLMRegio 2026)",
+    "languages_district": "Hauptsprachen nach Verwaltungsbezirk, Strukturerhebung 2022–2024 kumuliert",
+    "languages_municipality": "Sprachgebiet und Anteile der Hauptsprachen pro Gemeinde",
+    "military": "Militärische Infrastruktur gemäss Sachplan Militär (in Kraft)",
+    "boundaries": "swissBOUNDARIES3D Verwaltungseinheiten (Stände 2016–2026)",
+    "municipality_mutations": "Zuordnung der Gemeindenummern 1.1.2000 → 6.12.2026 (Amtliches Gemeindeverzeichnis)",
+    "municipality_mutations_events": "Gemeindemutationen seit 2000 (BFS)",
+    "natural_hazard_fatalities_by_year": "Todesopfer durch Naturgefahren pro Jahr in der Schweiz nach Prozess (ohne Lawinen)",
+    "noga_labels": "NOGA-2008-Abteilungen (2-stellig) mit deutschen, französischen und englischen Bezeichnungen",
+    "nuclear": "Schweizer Kernkraftwerke: Nettoleistung und Nettoproduktion 2024/2025",
+    "parks": "Schweizerischer Nationalpark, Pärke von nationaler Bedeutung und BLN-Landschaften (BAFU)",
+    "peaks": "Benannte Gipfel (swissNAMES3D 2026: Hauptgipfel, Gipfel, Alpiner Gipfel)",
+    "ports": "Schweizerische Rheinhäfen: wasserseitiger Güterumschlag pro Hafen (2024, 2025)",
+    "power_by_municipality": "Installierte elektrische Leistung pro Gemeinde und Technologie (BFE-Register)",
+    "power_plants": "Stromproduktionsanlagen ≥ 1 MW und alle Nicht-PV-Anlagen (BFE-Register)",
+    "power_plants_all": "Alle registrierten Stromproduktionsanlagen (BFE-Register)",
+    "rail_lines": "Schienennetz der Schweiz (BAV Schienennetz), auf 50 m vereinfacht",
+    "religion_canton": "Religionszugehörigkeit nach Kanton 2024 (Strukturerhebung)",
+    "rents_canton": "Durchschnittliche Netto-Monatsmiete nach Kanton und Zimmerzahl 2024",
+    "rivers": "Benannte Fliessgewässer (Hydrografie swissTLMRegio 2026, Grössenklassen 4–7)",
+    "roads": "Achsen der Nationalstrassen, auf 50 m vereinfacht",
+    "statent_ha": "STATENT Arbeitsstätten und Beschäftigte pro Hektare 2024",
+    "statent_municipality_noga": "STATENT 2024: Arbeitsstätten, Beschäftigte und VZÄ pro Gemeinde und NOGA-2008-Abteilung",
+    "statent_municipality_total": "STATENT 2024: Arbeitsstätten, Beschäftigte und VZÄ pro Gemeinde und Sektor",
+    "stations": "Haltestellen des öffentlichen Verkehrs (BAV/DiDok) mit SBB-Passagierfrequenzen",
+    "statpop_ha": "STATPOP Bevölkerung und Haushalte pro Hektare 2025",
+    "taxable_income_municipality": "Direkte Bundessteuer, natürliche Personen, pro Gemeinde, Steuerjahr 2023",
+    "tourism_canton": "HESTA Hotelangebot und -nachfrage pro Kanton 2025",
+    "tourism_municipality": "HESTA Hotelangebot und -nachfrage pro Gemeinde 2025",
+    "tunnels_passes": "Wichtige Alpenpässe und Tunnel (kuratiert)",
+    "unemployment": "Registrierte Arbeitslosenquote nach Kanton, Jahresdurchschnitt 2025",
+    "unesco": "UNESCO-Welterbestätten in der Schweiz (13)",
+    "universities": "Schweizer Hochschulen: Studierende, Personal (VZÄ) und Aufwand",
+    "vacancy_municipality": "Leerwohnungen pro Gemeinde am 1. Juni 2026 (Leerwohnungszählung)",
+    "votes_index": "Verzeichnis ausgewählter eidgenössischer Volksabstimmungen mit Ergebnis Schweiz",
+    "votes_municipality": "Ergebnisse von 11 bedeutenden eidgenössischen Volksabstimmungen (2009–2024) pro Gemeinde",
+    "wonders_candidates": "Kandidaten für Naturwunder (Verknüpfung von UNESCO, Pärken, BLN und swisstopo-Gipfeln)",
+}
+SRC_PUBLISHER_DE = [  # phrase replacements, applied in order
+    ("Federal Statistical Office (BFS/OFS)", "Bundesamt für Statistik (BFS)"), ("Federal Statistical Office (BFS)", "Bundesamt für Statistik (BFS)"),
+    ("Federal Office of Civil Aviation (BAZL)", "Bundesamt für Zivilluftfahrt (BAZL)"), ("coordinates OurAirports", "Koordinaten OurAirports"),
+    ("Federal Office of Transport (BAV/FOT)", "Bundesamt für Verkehr (BAV)"), ("Federal Office of Transport (BAV/OFT)", "Bundesamt für Verkehr (BAV)"),
+    ("via geo.admin.ch API layer attributes", "über Layer-Attribute der geo.admin.ch-API"),
+    ("WSL Institute for Snow and Avalanche Research SLF", "WSL-Institut für Schnee- und Lawinenforschung SLF"),
+    ("Federal Office of Meteorology and Climatology MeteoSwiss (open data, ogd-smn)", "Bundesamt für Meteorologie und Klimatologie MeteoSchweiz (Open Data, ogd-smn)"),
+    ("Swiss Federal Office of Energy (SFOE/BFE)", "Bundesamt für Energie (BFE)"), ("SFOE/BFE plant register", "BFE-Anlagenregister"),
+    ("Federal Office of Topography (swisstopo)", "Bundesamt für Landestopografie (swisstopo)"), ("Federal Office of Topography swisstopo", "Bundesamt für Landestopografie swisstopo"),
+    ("Swiss Seismological Service (SED) at ETH Zurich", "Schweizerischer Erdbebendienst (SED) an der ETH Zürich"),
+    ("national accounts - cantonal GDP", "Volkswirtschaftliche Gesamtrechnung – kantonales BIP"), ("via voteinfo OGD", "über voteinfo OGD"),
+    ("GLAMOS - Glacier Monitoring Switzerland (VAW-ETH, UZH, UniFR; based on swisstopo swissTLM3D)", "GLAMOS – Glacier Monitoring Switzerland (VAW-ETH, UZH, UniFR; basierend auf swisstopo swissTLM3D)"),
+    ("for the list; swisstopo address search for coordinates", "für die Liste; swisstopo-Adresssuche für die Koordinaten"),
+    ("Federal Office for Civil Protection (BABS/OFPP)", "Bundesamt für Bevölkerungsschutz (BABS)"),
+    ("Federal Department of Defence, Civil Protection and Sport (DDPS/VBS), via geo.admin.ch", "Eidgenössisches Departement für Verteidigung, Bevölkerungsschutz und Sport (VBS), über geo.admin.ch"),
+    ("Swiss Federal Institute for Forest, Snow and Landscape Research WSL (EnviDat)", "Eidgenössische Forschungsanstalt für Wald, Schnee und Landschaft WSL (EnviDat)"),
+    ("English labels: Eurostat NACE Rev. 2 codelist", "englische Bezeichnungen: Eurostat-Codeliste NACE Rev. 2"),
+    ("Swiss Federal Nuclear Safety Inspectorate (ENSI)", "Eidgenössisches Nuklearsicherheitsinspektorat (ENSI)"),
+    ("Federal Office for the Environment (BAFU/FOEN)", "Bundesamt für Umwelt (BAFU)"), ("Pronovo register", "Pronovo-Register"),
+    ("Federal Roads Office (ASTRA/FEDRO)", "Bundesamt für Strassen (ASTRA)"), ("distributed via data.geo.admin.ch", "bereitgestellt über data.geo.admin.ch"),
+    ("SBB AG (passenger frequencies)", "SBB AG (Passagierfrequenzen)"), ("Federal Tax Administration (ESTV/AFC)", "Eidgenössische Steuerverwaltung (ESTV)"),
+    ("HESTA accommodation statistics", "Beherbergungsstatistik HESTA"), ("Wikidata (gap fill)", "Wikidata (Lückenfüllung)"), ("swissALTI3D via geo.admin.ch", "swissALTI3D über geo.admin.ch"),
+    ("State Secretariat for Economic Affairs (SECO), AMSTAT; distributed by BFS", "Staatssekretariat für Wirtschaft (SECO), AMSTAT; publiziert vom BFS"),
+    ("UNESCO World Heritage Centre (list); BAK and BAFU/FOEN (perimeters)", "UNESCO-Welterbezentrum (Liste); BAK und BAFU (Perimeter)"),
+    ("SHIS; geocoding swisstopo", "SHIS; Geokodierung swisstopo"), ("derived: ", "abgeleitet: "), ("(Port of Switzerland)", "(Port of Switzerland)"),
+]
+SRC_UNIT_DE = {
+    "hectare": "Hektare", "mutation event": "Mutationsereignis", "point (crossing)": "Punkt (Übergang)", "point (weather station)": "Punkt (Wetterstation)",
+    "watercourse (line)": "Gewässer (Linie)", "municipality": "Gemeinde", "classification": "Klassifikation", "glacier polygon": "Gletscherpolygon",
+    "hectare (sample point at hectare corner coordinates)": "Hektare (Stichprobenpunkt an der Hektar-Eckkoordinate)", "line segment": "Liniensegment",
+    "point (avalanche start zone)": "Punkt (Anrissgebiet)", "polygon": "Polygon", "district": "Verwaltungsbezirk", "point": "Punkt", "lake polygon": "Seepolygon",
+    "point (institution seat)": "Punkt (Sitz der Institution)", "vote": "Abstimmung", "canton": "Kanton", "municipality / district / canton": "Gemeinde / Verwaltungsbezirk / Kanton",
+    "class code": "Klassencode", "point (valley station)": "Punkt (Talstation)", "raster cell 100 m": "Rasterzelle 100 m", "country-year": "Land-Jahr",
+}
+SRC_LICENSE_DE = {
+    "BFS: reproduction with source citation; OurAirports: public domain": "BFS: Wiedergabe mit Quellenangabe; OurAirports: gemeinfrei",
+    "OGD, free use, must cite source": "OGD, freie Nutzung, Quellenangabe erforderlich",
+    "CC BY 4.0, cite SLF / EnviDat dataset": "CC BY 4.0, Quellenangabe SLF / EnviDat-Datensatz",
+    "publisher statistics, cite source": "Statistik des Herausgebers, Quellenangabe erforderlich",
+    "per-row source; swisstopo OGD, Wikidata CC0": "Quelle pro Zeile; swisstopo OGD, Wikidata CC0",
+    "Open Government Data (OGD) swisstopo, free use, must cite source": "Open Government Data (OGD) swisstopo, freie Nutzung, Quellenangabe erforderlich",
+    "Federal publication, cite source": "Publikation des Bundes, Quellenangabe erforderlich",
+    "OGD, free use, must cite source (BFS GEOSTAT)": "OGD, freie Nutzung, Quellenangabe erforderlich (BFS GEOSTAT)",
+    "OGD / open use, must cite source (BFS STATENT)": "OGD / offene Nutzung, Quellenangabe erforderlich (BFS STATENT)",
+    "SED open data, cite 'Swiss Seismological Service (SED) at ETH Zurich'": "SED Open Data, Quellenangabe «Schweizerischer Erdbebendienst (SED) an der ETH Zürich»",
+    "Open use, must cite source (SECO/BFS)": "Offene Nutzung, Quellenangabe erforderlich (SECO/BFS)",
+    "Open Government Data (free use, source must be cited)": "Open Government Data (freie Nutzung, Quellenangabe erforderlich)",
+    "CC BY 4.0, source: MeteoSwiss": "CC BY 4.0, Quelle: MeteoSchweiz",
+    "Open use, must cite source (ESTV)": "Offene Nutzung, Quellenangabe erforderlich (ESTV)",
+    "OGD / open use, must cite source (opendata.swiss terms)": "OGD / offene Nutzung, Quellenangabe erforderlich (Nutzungsbedingungen opendata.swiss)",
+    "OGD / open use, must cite source": "OGD / offene Nutzung, Quellenangabe erforderlich",
+    "OGD / open use, must cite source (BFS)": "OGD / offene Nutzung, Quellenangabe erforderlich (BFS)",
+    "free use with citation (see ReadMe in archive)": "freie Nutzung mit Quellenangabe (siehe ReadMe im Archiv)",
+    "ODbL, cite WSL / EnviDat": "ODbL, Quellenangabe WSL / EnviDat",
+}
+
+
+def publisher_de(s):
+    for a, b in SRC_PUBLISHER_DE:
+        s = s.replace(a, b)
+    return s
+
+
 SOURCES = []
 seen_ids = set()
 for f in sorted(P.glob("*.meta.json")):
@@ -1165,8 +1379,9 @@ for f in sorted(P.glob("*.meta.json")):
     if sid in seen_ids:
         continue
     seen_ids.add(sid)
-    SOURCES.append(dict(id=sid, title=mm.get("title", sid), publisher=mm.get("publisher", ""), url=mm.get("url", ""), year=mm.get("year"),
-                        unit=mm.get("unit_of_analysis", ""), license=mm.get("license", "")))
+    unit, lic = mm.get("unit_of_analysis", ""), mm.get("license", "")
+    SOURCES.append(dict(id=sid, title=SRC_TITLE_DE.get(sid, mm.get("title", sid)), publisher=publisher_de(mm.get("publisher", "")), url=mm.get("url", ""), year=mm.get("year"),
+                        unit=SRC_UNIT_DE.get(unit, unit), license=SRC_LICENSE_DE.get(lic, lic)))
 log("sources", len(SOURCES))
 
 # ---------------------------------------------------------------- write
@@ -1179,34 +1394,36 @@ hexes = dict(cols=hex_cols, canton_codes=CANTONS, why=why, lc_names=[g[0] for g 
 
 nat = dict(pop=int(M["pop"].sum()), jobs=int(M.jobs.sum()), gdp_mchf=float(nat_gdp), **{k: int(v.sum()) for k, v in YIELDS.items()})
 RULES = [
-    dict(title="Map & tiles", text=f"{NH:,} pointy-top hexes of {HEX_KM2:.2f} km² in Swiss LV95 coordinates. Every hectare-level statistic (population, jobs, 4.1 M land-cover sample points, 100 m elevation cells) is summed into the tile that contains it."),
-    dict(title="Terrain", text="Lake: ≥50% water points. Glacier: ≥45% glacier/firn. Mountains: mean elevation ≥2350 m, or ≥1700 m with ≥45% rock+ice, or very rugged (σ ≥330 m). Tundra: ≥1600 m (alpine belt). Plains: ≥22% arable land below 1000 m. Otherwise Grassland. Hills: σ elevation ≥75 m or mean ≥1000 m. Woods: ≥45% forest. Marsh: ≥8% wetland."),
-    dict(title="Food", text="Grassland 2, Plains/Tundra/Lake 1; +1 if ≥50% farmland, +1 if ≥30% arable, +1 if ≥8% orchards or vineyards."),
-    dict(title="Production", text="Plains/Mountains 1, +1 Hills, +1 Woods, +log2(1 + industrial jobs/250) (max 5), +1 for ≥10 MW installed power, +1 more for ≥300 MW."),
-    dict(title="Gold", text=f"GDP made on the tile: cantonal GDP {GDP_YEAR} divided among full-time-equivalent jobs, then log2(1 + GDP/25 M CHF). +1 on river tiles (trade)."),
-    dict(title="Science", text="log2(1 + (R&D jobs + ¼ education jobs + ⅕ university students)/60)."),
-    dict(title="Culture & Faith", text="Culture: log2(1 + 3·national + 0.7·regional cultural property + arts jobs/60). Faith: log2(1 + churches, chapels and monasteries in the cultural property inventory, national ones counting 3×)."),
-    dict(title="Resources", text="Wine: ≥6% vineyards. Stone: ≥3% quarries. Fruit: ≥8% orchards. Alpine Cheese: ≥40% alpine pastures at 1200–2300 m. Cattle: top 10% of tiles by estimated cattle (municipal census spread over pasture). Wheat: ≥45% arable. Fish: lake tiles on the shore. Timber: ≥75% forest."),
-    dict(title="Districts", text="A city gets a district when the share of its jobs in a branch (NOGA divisions, STATENT 2024) is at least 2× the Swiss share with ≥100 jobs, ≥1.4× with ≥3,000 jobs, or ≥15,000 jobs. Legendary: ≥6× and ≥1,000 jobs, or ≥30,000 jobs."),
-    dict(title="Citizens", text="Workers in each municipality grouped into 13 Civ citizen classes by NOGA section; each icon is ~1/30 of the jobs. City size = 3·log10(pop/100)."),
-    dict(title="Wonders", text="Natural: 8 highest summits at least 6 km apart, the 4 largest glaciers, the 5 largest lakes, the National Park, Rhine Falls. World: all 13 UNESCO sites, the 3 longest tunnels, tallest dam, biggest hydro and nuclear plant, busiest station, airport and port, 3 largest universities, the Federal Palace and major Geneva organisations."),
-    dict(title="Civilizations", text="The 26 cantons. Colours follow the coats of arms where they stay distinguishable. GDP, religion and unemployment are cantonal statistics."),
+    dict(key="map", title="Karte & Felder", text=f"{nf(NH)} Hexfelder (Spitze oben) zu je {HEX_KM2:.2f} km² in Schweizer LV95-Koordinaten. Jede Statistik auf Hektarebene (Bevölkerung, Arbeitsplätze, 4.1 Mio. Stichprobenpunkte der Bodenbedeckung, 100-m-Höhenzellen) wird in das Feld summiert, das sie enthält."),
+    dict(key="terrain", title="Gelände", text="See: ≥50% Wasserpunkte. Gletscher: ≥45% Gletscher/Firn. Gebirge: mittlere Höhe ≥2350 m, oder ≥1700 m mit ≥45% Fels+Eis, oder sehr zerklüftet (σ ≥330 m). Tundra: ≥1600 m (alpine Stufe). Ebene: ≥22% Ackerland unter 1000 m. Sonst Grasland. Hügel: σ der Höhe ≥75 m oder Mittel ≥1000 m. Wald: ≥45% Wald. Sumpf: ≥8% Feuchtgebiet."),
+    dict(key="food", title="Nahrung", text="Grasland 2, Ebene/Tundra/See 1; +1 bei ≥50% Landwirtschaftsfläche, +1 bei ≥30% Ackerland, +1 bei ≥8% Obstanlagen oder Reben."),
+    dict(key="prod", title="Produktion", text="Ebene/Gebirge 1, +1 Hügel, +1 Wald, +log2(1 + Industriearbeitsplätze/250) (max. 5), +1 ab 10 MW installierter Leistung, +1 weiteres ab 300 MW."),
+    dict(key="gold", title="Gold", text=f"Auf dem Feld erwirtschaftetes BIP: kantonales BIP {GDP_YEAR}, aufgeteilt nach Vollzeitäquivalenten, dann log2(1 + BIP/25 Mio. CHF). +1 auf Flussfeldern (Handel)."),
+    dict(key="sci", title="Wissenschaft", text="log2(1 + (F&E-Arbeitsplätze + ¼ der Bildungsarbeitsplätze + ⅕ der Hochschulstudierenden)/60)."),
+    dict(key="cult", title="Kultur & Glaube", text="Kultur: log2(1 + 3·nationale + 0.7·regionale Kulturgüter + Kultur-Arbeitsplätze/60). Glaube: log2(1 + Kirchen, Kapellen und Klöster im Kulturgüterinventar, nationale zählen 3×)."),
+    dict(key="resources", title="Ressourcen", text="Wein: ≥6% Reben. Stein: ≥3% Abbaugebiete. Obst: ≥8% Obstanlagen. Alpkäse: ≥40% Alpweiden auf 1200–2300 m. Rinder: oberste 10% der Felder nach geschätztem Rinderbestand (Gemeindezählung auf die Weiden verteilt). Weizen: ≥45% Ackerland. Fisch: Seefelder am Ufer. Holz: ≥75% Wald."),
+    dict(key="districts", title="Bezirke", text="Eine Stadt erhält einen Bezirk, wenn der Anteil ihrer Arbeitsplätze in einer Branche (NOGA-Abteilungen, STATENT 2024) mindestens das 2-Fache des Schweizer Anteils bei ≥100 Arbeitsplätzen beträgt, das 1.4-Fache bei ≥3’000 Arbeitsplätzen, oder bei ≥15’000 Arbeitsplätzen. Legendär: ≥6× und ≥1’000 Arbeitsplätze, oder ≥30’000 Arbeitsplätze."),
+    dict(key="citizens", title="Bürger", text="Die Erwerbstätigen jeder Gemeinde werden nach NOGA-Abschnitt in 13 Civ-Bürgerklassen gruppiert; jedes Symbol steht für ~1/30 der Arbeitsplätze. Stadtgrösse = 3·log10(Einwohner/100)."),
+    dict(key="wonders", title="Weltwunder", text="Naturwunder: die 8 höchsten Gipfel mit mindestens 6 km Abstand, die 4 grössten Gletscher, die 5 grössten Seen, der Nationalpark, der Rheinfall. Weltwunder: alle 13 UNESCO-Stätten, die 3 längsten Tunnel, die höchste Staumauer, das grösste Wasser- und Kernkraftwerk, der meistfrequentierte Bahnhof, Flughafen und Hafen, die 3 grössten Hochschulen, das Bundeshaus und wichtige Genfer Organisationen."),
+    dict(key="civs", title="Zivilisationen", text="Die 26 Kantone. Die Farben folgen den Wappen, soweit sie unterscheidbar bleiben. BIP, Religion und Arbeitslosigkeit sind kantonale Statistiken."),
 ]
 CAVEATS = [
-    "Hectare data uses BFS disclosure rounding (cells with 1–2 persons are published as 3), so tile sums are slightly above official totals.",
-    "Municipal GDP is not published in Switzerland; tile and city GDP are estimates from cantonal GDP split by FTE jobs.",
-    "Religion is only available by canton and education by district; these lenses repeat that value on every tile.",
-    "The last BFS Regionalporträt dates from 2021 (indicators 2018–2020); newer sources are used wherever available (STATPOP 2025, STATENT 2024, ESTV 2023).",
-    "Climate values are computed from MeteoSwiss station years 1991–2020 (not the official normals, whose dataset is not yet published) and interpolated.",
-    "Hospitals are missing: the FOPH hospital key figures server was unavailable when the data was fetched.",
-    "International organisation coordinates come from geocoding their addresses with the swisstopo search.",
+    "Hektardaten unterliegen der Geheimhaltungsrundung des BFS (Zellen mit 1–2 Personen werden als 3 publiziert), daher liegen die Feldsummen leicht über den offiziellen Totalen.",
+    "Ein Gemeinde-BIP wird in der Schweiz nicht publiziert; Feld- und Stadt-BIP sind Schätzungen aus dem kantonalen BIP, aufgeteilt nach Vollzeitäquivalenten.",
+    "Religion ist nur nach Kanton und Bildung nur nach Verwaltungsbezirk verfügbar; diese Ansichten wiederholen den Wert auf jedem Feld.",
+    "Das letzte BFS-Regionalporträt stammt von 2021 (Indikatoren 2018–2020); wo vorhanden, werden neuere Quellen verwendet (STATPOP 2025, STATENT 2024, ESTV 2023).",
+    "Die Klimawerte sind aus Stationsjahren 1991–2020 von MeteoSchweiz berechnet (nicht die offiziellen Normwerte, deren Datensatz noch nicht publiziert ist) und interpoliert.",
+    "Spitäler fehlen: Der Server mit den Kennzahlen der Schweizer Spitäler (BAG) war beim Datenabruf nicht erreichbar.",
+    "Die Koordinaten der internationalen Organisationen stammen aus der Geokodierung ihrer Adressen mit der swisstopo-Suche.",
 ]
 meta = dict(R=R, E0=E0, N0=N0, hex_km2=HEX_KM2, generated=str(date.today()), national=nat, rules=RULES, caveats=CAVEATS,
             citizens=[dict(name=nm, icon=ic, color=col, nat=round(float(cit_nat[nm]), 4)) for nm, ic, col, _ in CITIZENS],
-            parties=[dict(key=f"nr23_{p}", name=p, color=pc.get(p, "#999"), nat=round(party_nat[p], 1)) for p in PARTIES],
-            votes=[dict(key=f"vote_{r_.vote_id}", title=f"{r_.title_en} ({str(r_.date)[:4]})", nat=float(r_.yes_pct)) for _, r_ in vidx.iterrows()],
+            parties=[dict(key=f"nr23_{p}", name=PARTY_DE.get(p, p), color=pc.get(p, "#999"), nat=round(party_nat[p], 1)) for p in PARTIES],
+            votes=[dict(key=f"vote_{r_.vote_id}", title=f"{vote_short(r_)} ({str(r_.date)[:4]})", nat=float(r_.yes_pct)) for _, r_ in vidx.iterrows()],
             tour=TOUR,
-            yield_rule="see Rules in the ? panel", yield_desc={r["title"].lower(): r["text"] for r in RULES})
+            yield_rule="siehe Regeln im ?-Fenster",
+            # keyed by the yield codes app.js uses (food, prod, gold, sci, cult, faith)
+            yield_desc={k: next(r["text"] for r in RULES if r["key"] == ("cult" if k == "faith" else k)) for k in YIELDS})
 
 def dump(name, obj):
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False, default=lambda o: rd(o) if isinstance(o, (np.generic,)) else str(o))

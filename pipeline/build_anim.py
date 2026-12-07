@@ -125,10 +125,10 @@ def main():
     print("steam", [s["name"] for s in steam])
 
     out = dict(routes=routes, boats=boat_routes, cables=cables, airports=airports, steam=steam,
-               notes={"trains": "No trains 01:00–05:00 (night break of the timetable).",
-                      "planes": "Zürich, Geneva and Basel: no scheduled flights 23:00–06:00.",
-                      "boats": "Boats sail 07:00–21:00.", "cables": "Cable cars run 08:00–17:30."})
-    s = json.dumps(out, separators=(",", ":"))
+               notes={"trains": "Keine Züge 01:00–05:00 (Nachtpause im Fahrplan).",
+                      "planes": "Zürich, Genf und Basel: keine Linienflüge 23:00–06:00.",
+                      "boats": "Schiffe verkehren 07:00–21:00.", "cables": "Seilbahnen fahren 08:00–17:30."})
+    s = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     (OUT / "anim.json").write_text(s)
     print(f"anim.json {len(s)/1e6:.2f} MB")
 
