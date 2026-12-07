@@ -128,6 +128,17 @@ async function load() {
   for (let i = 0; i < S.N; i++) for (let d = 0; d < 6; d++) {
     const j = S.hexIndex.get((H.q[i] + DIRS[d][0]) + ',' + (H.r[i] + DIRS[d][1])); if (j !== undefined) S.nb[i * 6 + d] = j;
   }
+  // canton map for drawing borders: majority-smoothed so single stray hexes don't get their own ring
+  S.bc = Int16Array.from(H.canton);
+  for (let it = 0; it < 3; it++) {
+    const nx = S.bc.slice();
+    for (let i = 0; i < S.N; i++) {
+      const cnt = new Map(); let own = 0, tot = 0;
+      for (let d = 0; d < 6; d++) { const j = S.nb[i * 6 + d]; if (j < 0) continue; tot++; const c = S.bc[j]; if (c === S.bc[i]) own++; else cnt.set(c, (cnt.get(c) || 0) + 1); }
+      if (own <= 1 && tot >= 3) { let best = -1, bn = 0; for (const [c, n] of cnt) if (n > bn) { bn = n; best = c; } if (bn >= 3) nx[i] = best; }
+    }
+    S.bc = nx;
+  }
   // canton index -> code
   S.cantonCodes = S.hex.canton_codes;
   prepLenses();
@@ -414,11 +425,11 @@ function drawBorders(rad) {
   const band = [], line = [], nat = [], muni = [];
   for (const i of S.vis) {
     const [x, y] = w2s(S.cx[i], S.cy[i]);
-    const ca = H.canton[i];
+    const ca = S.bc[i];
     for (let d = 0; d < 6; d++) {
       const j = S.nb[i * 6 + d]; const [k0, k1] = EDGE[d];
       if (j < 0) nat.push([x, y, k0, k1]);
-      if (j < 0 || H.canton[j] !== ca) { band.push([x, y, k0, k1, ca]); line.push([x, y, k0, k1, ca]); }
+      if (j < 0 || S.bc[j] !== ca) { band.push([x, y, k0, k1, ca]); line.push([x, y, k0, k1, ca]); }
       else if (rad > 18 && H.muni[j] !== H.muni[i]) muni.push([x, y, k0, k1]);
     }
   }
@@ -429,10 +440,9 @@ function drawBorders(rad) {
     ctx.setLineDash([]);
   };
   const civCol = ca => S.cantonBy.get(S.cantonCodes[ca])?.color || '#fff';
-  if (rad > 9) { ctx.globalAlpha = 0.28; seg(band, rad * 0.83, s => civCol(s[4]), rad * 0.3); ctx.globalAlpha = 1; }
-  // canton lines: hairline when zoomed out (otherwise every enclave reads as a ring of hex outlines)
-  if (rad > 7) seg(line, rad * 0.965, () => 'rgba(15,12,8,.55)', Math.max(2.4, rad * 0.11));
-  ctx.globalAlpha = rad > 7 ? 1 : 0.55; seg(line, rad * 0.965, s => civCol(s[4]), rad > 7 ? Math.max(1.4, rad * 0.065) : 0.8); ctx.globalAlpha = 1;
+  // canton borders: one neutral, light dashed line (canton colours live on the city banners)
+  seg(line, rad, () => 'rgba(20,16,10,.22)', rad > 10 ? 2.2 : 1.4, rad > 10 ? [5, 4] : [3, 3]);
+  seg(line, rad, () => 'rgba(255,248,225,.5)', rad > 10 ? 1.1 : 0.7, rad > 10 ? [5, 4] : [3, 3]);
   seg(muni, rad, () => 'rgba(255,250,230,.25)', 1, [2, 3]);
   seg(nat, rad * 1.01, () => 'rgba(10,8,5,.6)', rad > 7 ? Math.max(3, rad * 0.16) : 1.8);
   seg(nat, rad * 1.01, () => '#f1e2b8', rad > 7 ? Math.max(1.4, rad * 0.07) : 0.8);
