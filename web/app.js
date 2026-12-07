@@ -97,8 +97,9 @@ function corners(sx, sy, rad) {
 // direction d's neighbour lies at world angle: compute once
 const DIR_ANGLE = DIRS.map(([dq, dr]) => { const x = SQ3 * (dq + dr / 2), y = 1.5 * dr; return Math.round(Math.atan2(y, x) * 180 / Math.PI); });
 function edgeCorners(d) { // indices of corners bounding the edge towards dir d
-  const a = (DIR_ANGLE[d] + 360) % 360; const k0 = ((a - 30 + 360) % 360) / 60, k1 = ((a + 30) % 360) / 60;
-  return [Math.round(k0) % 6, Math.round(k1) % 6];
+  // corner k sits at world angle 30+60k; the edge facing angle a runs between the corners at a-30 and a+30
+  const a = (DIR_ANGLE[d] + 360) % 360;
+  return [Math.round((a - 60 + 360) % 360 / 60) % 6, Math.round(a / 60) % 6];
 }
 const EDGE = DIRS.map((_, d) => edgeCorners(d));
 
@@ -429,7 +430,7 @@ function drawBorders(rad) {
     for (let d = 0; d < 6; d++) {
       const j = S.nb[i * 6 + d]; const [k0, k1] = EDGE[d];
       if (j < 0) nat.push([x, y, k0, k1]);
-      if (j < 0 || S.bc[j] !== ca) { band.push([x, y, k0, k1, ca]); line.push([x, y, k0, k1, ca]); }
+      if (j >= 0 && S.bc[j] !== ca) { band.push([x, y, k0, k1, ca]); line.push([x, y, k0, k1, ca]); }
       else if (rad > 18 && H.muni[j] !== H.muni[i]) muni.push([x, y, k0, k1]);
     }
   }
@@ -444,15 +445,18 @@ function drawBorders(rad) {
   seg(line, rad, () => 'rgba(20,16,10,.22)', rad > 10 ? 2.2 : 1.4, rad > 10 ? [5, 4] : [3, 3]);
   seg(line, rad, () => 'rgba(255,248,225,.5)', rad > 10 ? 1.1 : 0.7, rad > 10 ? [5, 4] : [3, 3]);
   seg(muni, rad, () => 'rgba(255,250,230,.25)', 1, [2, 3]);
-  seg(nat, rad * 1.01, () => 'rgba(10,8,5,.6)', rad > 7 ? Math.max(3, rad * 0.16) : 1.8);
-  seg(nat, rad * 1.01, () => '#f1e2b8', rad > 7 ? Math.max(1.4, rad * 0.07) : 0.8);
+  // no national border line: the coastline of hexes against the sea already reads as the outline
 }
-function outlineMuni(bfs, rad) {
-  const H = S.hex.cols; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+function outlineMuni(bfs, rad, light) {
+  const H = S.hex.cols, p = new Path2D();
   for (const i of S.muniHexes.get(bfs)) {
-    const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 0.5);
-    for (let d = 0; d < 6; d++) { const j = S.nb[i * 6 + d]; if (j >= 0 && H.muni[j] === bfs) continue; const [k0, k1] = EDGE[d]; ctx.beginPath(); ctx.moveTo(c[k0][0], c[k0][1]); ctx.lineTo(c[k1][0], c[k1][1]); ctx.stroke(); }
+    const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad);
+    for (let d = 0; d < 6; d++) { const j = S.nb[i * 6 + d]; if (j >= 0 && H.muni[j] === bfs) continue; const [k0, k1] = EDGE[d]; p.moveTo(c[k0][0], c[k0][1]); p.lineTo(c[k1][0], c[k1][1]); }
   }
+  ctx.save(); ctx.lineJoin = ctx.lineCap = 'round';
+  if (light) { ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill(p); }
+  ctx.strokeStyle = 'rgba(10,12,16,.4)'; ctx.lineWidth = light ? 3.5 : 4.5; ctx.stroke(p);
+  ctx.strokeStyle = light ? 'rgba(255,255,255,.92)' : '#fff'; ctx.lineWidth = light ? 2 : 2.4; ctx.stroke(p); ctx.restore();
 }
 function drawCantonNames(rad) {
   if (rad < 2.5) return;
@@ -580,7 +584,10 @@ function drawCities(rad) {
 }
 
 function drawHover(rad) {
-  for (const [i, col, w] of [[S.hover, 'rgba(255,255,255,.9)', 2], [S.selected, '#f2d98d', 3]]) {
+  const hm = S.hoverMuni ?? (S.hover >= 0 ? S.hex.cols.muni[S.hover] : null);
+  const muniHover = hm && S.muniHexes.has(hm);
+  if (muniHover && hm !== S.selMuni) outlineMuni(hm, rad, true);
+  for (const [i, col, w] of [[muniHover ? -1 : S.hover, 'rgba(255,255,255,.9)', 2], [S.selected, '#f2d98d', 3]]) {
     if (i < 0) continue; const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 1);
     ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath();
     ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
@@ -609,11 +616,12 @@ cv.addEventListener('mousemove', e => {
     S.cam.E = drag.E - dx / S.cam.scale; S.cam.N = drag.N + dy / S.cam.scale; hideTip(); draw(); return;
   }
   const [E, N] = s2w(e.offsetX, e.offsetY); const i = worldToHex(E, N);
-  cv.style.cursor = nearestThing(e.offsetX, e.offsetY) ? 'pointer' : '';
+  const nt = nearestThing(e.offsetX, e.offsetY);
+  cv.style.cursor = nt ? 'pointer' : ''; S.hoverMuni = nt?.city ? nt.city.bfs_nr : null;
   if (i !== S.hover) S.hover = i;
   showTip(i, e.clientX, e.clientY, E, N);
 });
-cv.addEventListener('mouseleave', () => { S.hover = -1; hideTip(); });
+cv.addEventListener('mouseleave', () => { S.hover = -1; S.hoverMuni = null; hideTip(); });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
   // Firefox reports wheel steps in lines (deltaMode 1) or pages (2), Chromium in pixels
