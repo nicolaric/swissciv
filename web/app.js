@@ -188,7 +188,7 @@ const cv = $('#map'), mainCtx = cv.getContext('2d');
 const topCv = $('#map-top'), topCtx = topCv.getContext('2d');
 let ctx = mainCtx;
 function resize() {
-  const dpr = window.devicePixelRatio || 1; S.dpr = dpr;
+  const dpr = Math.min(2, window.devicePixelRatio || 1); S.dpr = dpr;
   S.W = cv.clientWidth; S.H = cv.clientHeight;
   for (const [c, g] of [[cv, mainCtx], [topCv, topCtx]]) { c.width = S.W * dpr; c.height = S.H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   if (S.tileDpr !== dpr) { for (const t of [...tiles.values()]) dropTile(t); S.tileDpr = dpr; }
@@ -631,18 +631,52 @@ cv.addEventListener('wheel', e => {
   S.zoomTo = { target: Math.max(0.0007, Math.min(0.06, cur * f)), x: e.offsetX, y: e.offsetY };
   S.inertia = null;
 }, { passive: false });
-// touch
-let pinch = null;
+// touch: one finger pans (with inertia), two fingers pinch-zoom around their midpoint, tap opens, double-tap zooms in
+let pinch = null, tapT = null, lastTap = null;
+const tpts = e => [...e.touches].map(t => [t.clientX, t.clientY]);
+function startPinch(p) {
+  const mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2, [E, N] = s2w(mx, my);
+  pinch = { d: Math.max(10, Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1])), s: S.cam.scale, E, N }; drag = null;
+}
+function startDrag(x, y, moved) { drag = { x, y, E: S.cam.E, N: S.cam.N, moved, lx: x, ly: y, lt: performance.now(), vx: 0, vy: 0 }; }
 cv.addEventListener('touchstart', e => {
-  if (e.touches.length === 1) drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, E: S.cam.E, N: S.cam.N, moved: false };
-  else if (e.touches.length === 2) { pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), s: S.cam.scale }; drag = null; }
-}, { passive: true });
+  e.preventDefault(); S.inertia = null; S.zoomTo = null; hideTip(); document.body.classList.remove('menu-open');
+  const p = tpts(e);
+  if (p.length === 1) startDrag(p[0][0], p[0][1], false);
+  else if (p.length >= 2) { clearTimeout(tapT); tapT = null; startPinch(p); }
+}, { passive: false });
 cv.addEventListener('touchmove', e => {
   e.preventDefault();
-  if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); S.cam.scale = Math.max(0.0007, Math.min(0.06, pinch.s * d / pinch.d)); draw(); }
-  else if (drag) { const t = e.touches[0]; const dx = t.clientX - drag.x, dy = t.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; S.cam.E = drag.E - dx / S.cam.scale; S.cam.N = drag.N + dy / S.cam.scale; draw(); }
+  const p = tpts(e);
+  if (pinch && p.length >= 2) {
+    const d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2;
+    const sc = S.cam.scale = Math.max(0.0007, Math.min(0.06, pinch.s * d / pinch.d));
+    S.cam.E = pinch.E - (mx - S.W / 2) / sc; S.cam.N = pinch.N + (my - S.H / 2) / sc; draw();
+  } else if (drag && p.length === 1) {
+    const [x, y] = p[0], dx = x - drag.x, dy = y - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    drag.vx = 0.6 * drag.vx + 0.4 * (x - drag.lx) / dt; drag.vy = 0.6 * drag.vy + 0.4 * (y - drag.ly) / dt;
+    drag.lx = x; drag.ly = y; drag.lt = now;
+    S.cam.E = drag.E - dx / S.cam.scale; S.cam.N = drag.N + dy / S.cam.scale; draw();
+  }
 }, { passive: false });
-cv.addEventListener('touchend', e => { if (drag && !drag.moved) clickAt(drag.x, drag.y); drag = null; pinch = null; });
+cv.addEventListener('touchend', e => {
+  e.preventDefault();
+  const p = tpts(e);
+  if (pinch) { pinch = null; if (p.length === 1) startDrag(p[0][0], p[0][1], true); return; }   // lifting one finger keeps panning, never taps
+  if (!drag || p.length) return;
+  const d = drag; drag = null;
+  if (d.moved) { if (performance.now() - d.lt < 80 && Math.hypot(d.vx, d.vy) > 0.05) S.inertia = { vx: d.vx, vy: d.vy }; return; }
+  const now = performance.now();
+  if (lastTap && now - lastTap.t < 300 && Math.hypot(d.x - lastTap.x, d.y - lastTap.y) < 30) {
+    clearTimeout(tapT); tapT = null; lastTap = null;
+    S.zoomTo = { target: Math.min(0.06, S.cam.scale * 2.2), x: d.x, y: d.y }; return;
+  }
+  lastTap = { t: now, x: d.x, y: d.y };
+  clearTimeout(tapT); tapT = setTimeout(() => { tapT = null; clickAt(d.x, d.y); }, 260);
+}, { passive: false });
+cv.addEventListener('touchcancel', () => { drag = null; pinch = null; });
 
 function nearestThing(x, y) {
   // cities / wonders under cursor take precedence
@@ -734,6 +768,7 @@ function buildLensUI() {
 function setLens(k) {
   S.lens = k; S.lensObj = S.allLenses.find(L => L.key === k); document.body.classList.toggle('lens-terrain', k === 'terrain');
   $$('.lens').forEach(b => b.classList.toggle('active', b.dataset.k === k));
+  if (matchMedia('(max-width: 760px)').matches) $('#lenses').classList.add('hidden');   // the list covers the map on phones
   renderLegend(); invalidate(); if ($('#dock').innerHTML) buildDock();
   const url = new URL(location); url.searchParams.set('lens', k); history.replaceState(null, '', url);
 }
@@ -928,6 +963,10 @@ function openCity(bfs, tab) {
     ${Object.entries(secs).map(([k, h]) => `<section class="cv-sec${k === cur ? '' : ' hidden'}" data-sec="${k}"><h3>${tabs.find(t => t[0] === k)[1]} ${tabs.find(t => t[0] === k)[2]}</h3>${h}</section>`).join('')}
     <div class="cv-foot">Quellen: BFS STATPOP 2025, STATENT 2024, Regionalporträts; ESTV 2023; BFS voteinfo; BABS KGS; BFE. Ränge unter allen ${S.munis.length.toLocaleString('de-CH')} Gemeinden. <a href="#" data-help>Alle Quellen ›</a></div>`;
   dock.classList.remove('hidden'); document.body.classList.add('cv-open'); dock.scrollTop = 0;
+  if (isSheet()) {
+    const m = S.muniBy.get(bfs), vis = S.H - dock.offsetHeight, [x, y] = w2s(m.E, m.N);
+    if (y > vis - 30 || y < 70 || x < 20 || x > S.W - 20) flyTo(m.E, m.N + ((vis + 46) / 2 - S.H / 2) / S.cam.scale, S.cam.scale);
+  }
   $$('.cv-tabs button', dock).forEach(b => b.onclick = () => { S.cvTab = b.dataset.tab; $$('.cv-tabs button', dock).forEach(x => x.classList.toggle('on', x === b)); $$('.cv-sec', dock).forEach(s => s.classList.toggle('hidden', s.dataset.sec !== b.dataset.tab)); dock.scrollTop = 0; });
   $('.cv-close', dock).onclick = closeCity;
   $$('[data-w]', dock).forEach(el => el.onclick = () => openWonder(S.wonders.find(w => w.name === el.dataset.w)));
@@ -936,6 +975,7 @@ function openCity(bfs, tab) {
   $('[data-help]', dock).onclick = e => { e.preventDefault(); openHelp(); };
   const url = new URL(location); url.searchParams.set('city', bfs); history.replaceState(null, '', url);
 }
+const isSheet = () => matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
 function closeCity() {
   $('#city-dock').classList.add('hidden'); document.body.classList.remove('cv-open'); S.selMuni = null; draw();
   const url = new URL(location); url.searchParams.delete('city'); history.replaceState(null, '', url);
@@ -1342,6 +1382,7 @@ function drawSelPulse() {
 }
 
 function frame(now) {
+  requestAnimationFrame(frame);   // schedule first, so an exception in one frame cannot stop the loop
   const dt = Math.min(0.1, (now - (A.last || now)) / 1000); A.last = now;
   // smooth zoom towards the wheel target, keeping the point under the cursor fixed
   if (S.zoomTo) {
@@ -1374,7 +1415,6 @@ function frame(now) {
     ctx = mainCtx; drawHover(S.rad || 5); drawSelPulse(); drawMinimap();
     updateClock();
   }
-  requestAnimationFrame(frame);
 }
 let clockShown = '';
 function updateClock() {
@@ -1411,7 +1451,7 @@ function buildMinimap() {
   S.miniDirty = true;
 }
 function drawMinimap() {
-  if (!mini.cv || !S.miniDirty) return; S.miniDirty = false;
+  if (!mini.cv || !S.miniDirty || !mini.base.width || !mini.base.height) return; S.miniDirty = false;   // hidden on small screens
   const g = mini.ctx, t = mini.t; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mini.base, 0, 0); g.setTransform(t.dpr, 0, 0, t.dpr, 0, 0);
   const [e0, n1] = s2w(0, 0), [e1, n0] = s2w(S.W, S.H);
   const x0 = e0 * t.sc + t.ox, x1 = e1 * t.sc + t.ox, y0 = t.oy - n1 * t.sc, y1 = t.oy - n0 * t.sc;
@@ -1457,6 +1497,8 @@ async function boot() {
   initAnim(await getJSON('anim.json').catch(() => null)); buildClock();
   for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; invalidate(); if ($('#dock').innerHTML) buildDock(); }; }
   $('#btn-advisors').onclick = () => openAdvisors();
+  $('#btn-menu').onclick = e => { e.stopPropagation(); document.body.classList.toggle('menu-open'); };
+  document.addEventListener('click', e => { if (!e.target.closest('#btn-menu')) document.body.classList.remove('menu-open'); });
   $('#btn-explorer').onclick = () => openExplorer();
   $('#btn-civs').onclick = () => openCivs();
   $('#btn-help').onclick = () => openHelp();
@@ -1464,7 +1506,7 @@ async function boot() {
   window.addEventListener('resize', resize);
   // fit Switzerland
   S.W = cv.clientWidth; S.H = cv.clientHeight;
-  S.cam.scale = Math.min(S.W / 370000, S.H / 235000) * 0.95; S.cam.E = 2660000; S.cam.N = 1185000;
+  S.cam.scale = S.W < 600 && S.H > S.W ? S.W / 300000 : Math.min(S.W / 370000, S.H / 235000) * 0.95; S.cam.E = S.W < 600 && S.H > S.W ? 2662000 : 2660000; S.cam.N = 1185000;
   const p = new URLSearchParams(location.search);
   setLens(S.allLenses.some(L => L.key === p.get('lens')) ? p.get('lens') : 'terrain');
   resize(); buildMinimap(); buildDock();

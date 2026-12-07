@@ -14,7 +14,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
   font: 13px/1.4 "Inter", "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3, .panel-title, .brand { font-family: "Cinzel", "Trajan Pro", Georgia, serif; letter-spacing: .04em; }
-canvas#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+canvas#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform-origin: 0 0; }
 #tiles { background: #132b44; overflow: hidden; contain: strict; }
 #tiles .lvl { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
@@ -254,3 +254,52 @@ em.up { color: #8fd18a; font-style: normal; font-size: 9px; } em.down { color: #
 .cv-cmp-r .cv-bar { margin-top: 3px; height: 4px; }
 button.cv-cmp-n { background: none; border: none; padding: 0; height: auto; color: #8fc1e3; text-decoration: underline; font-size: 12px; } b.cv-cmp-n { color: #f6ebcb; }
 .cv-foot { padding: 10px 18px 18px; color: #8f8a7a; font-size: 11px; border-top: 1px solid rgba(255,255,255,.06); }
+
+/* ===== Phones and small tablets ===== */
+#btn-menu { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  #topbar { gap: 8px; padding: 0 8px; padding-top: env(safe-area-inset-top); height: calc(46px + env(safe-area-inset-top)); }
+  .brand { font-size: 16px; letter-spacing: .1em; }
+  #yields, #ck-slider, #ck-speed { display: none; }
+  #clock { margin-left: auto; } #clock #ck-time { min-width: 0; }
+  #btn-menu { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 34px; padding: 0; font-size: 18px; }
+  .topbtns { display: none; position: absolute; right: 8px; top: calc(100% + 6px); flex-direction: column; gap: 6px; padding: 8px;
+    background: linear-gradient(#1c2b3f, #0f1928); border: 1px solid rgba(226,204,150,.45); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+  body.menu-open .topbtns { display: flex; }
+  .topbtns button { height: 40px; min-width: 170px; text-align: left; font-size: 14px; }
+  #search-wrap { top: calc(54px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; }
+  #search { font-size: 16px; padding: 8px 12px; }   /* 16px keeps iOS from zooming the page on focus */
+  #search-results { max-height: 45vh; }
+  #search-results div { padding: 10px 12px; }
+  #dock { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; gap: 5px; padding: 5px; }
+  #dock::-webkit-scrollbar { display: none; }
+  #dock button { flex: none; height: 38px; }
+  #lenses { top: calc(100px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .lens { padding: 8px 9px; font-size: 13px; }
+  #toggles { right: 8px; bottom: calc(66px + env(safe-area-inset-bottom)); }
+  #toggles label { padding: 4px 0; font-size: 14px; }
+  #legend { left: 8px; right: 8px; bottom: calc(66px + env(safe-area-inset-bottom)); max-width: none; padding: 6px 9px; }
+  #legend .bar, #legend .ticks { width: 100%; } #legend .ldesc { display: none; }
+  #tile-panel { left: 8px; right: 8px; width: auto; top: calc(100px + env(safe-area-inset-top)); }
+  #tooltip { display: none !important; }
+  #modal-box { width: 100vw; max-height: 100%; height: 100%; border-radius: 0; padding: 14px 14px 24px; padding-top: calc(14px + env(safe-area-inset-top)); }
+  #modal h1 { font-size: 21px; padding-right: 40px; }
+  .bar-row { grid-template-columns: 100px 1fr 50px; }
+  #scatter { height: 300px; }
+  #tour { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  /* the city view takes over: hide floating map controls beneath it */
+  body.cv-open #search-wrap, body.cv-open #dock, body.cv-open #toggles, body.cv-open #lenses, body.cv-open #legend, body.cv-open #tile-panel { display: none; }
+  #city-dock { top: calc(46px + env(safe-area-inset-top)); width: min(430px, 52vw); }
+}
+/* portrait phones: the city view is a bottom sheet, the map stays visible above it */
+@media (max-width: 760px) and (orientation: portrait) {
+  #city-dock { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62%; border-left: none; border-top: 1px solid rgba(226,204,150,.55);
+    border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.55); padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
+  .cv-head { padding: 14px 14px 10px; }
+  .cv-head::before { content: ''; position: absolute; left: 50%; top: 7px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(255,255,255,.25); }
+  .cv-close { width: 36px; height: 36px; }
+  .cv-name { font-size: 22px; }
+  .cv-sec { padding: 12px 14px 6px; }
+  .cv-tabs button { padding: 9px 1px 8px; font-size: 10px; }
+  .cv-cmp-r { grid-template-columns: 1.4fr 1fr 1fr 1fr 0.8fr; gap: 4px; font-size: 10.5px; }
+}
