@@ -1176,6 +1176,7 @@ function stepAnim(dt) { // dt in seconds (real)
 }
 
 function visibleBB(pad = 60) { const [e0, n1] = s2w(-pad, -pad), [e1, n0] = s2w(S.W + pad, S.H + pad); return [e0, n0, e1, n1]; }
+const PLANE = new Path2D('M10 0 L7 -1.3 L1.5 -1.3 L-3 -9 L-5.5 -9 L-2.5 -1.3 L-7.5 -1.3 L-9.5 -4.5 L-11 -4.5 L-10 0 L-11 4.5 L-9.5 4.5 L-7.5 1.3 L-2.5 1.3 L-5.5 9 L-3 9 L1.5 1.3 L7 1.3 Z');
 function drawAnim() {
   const g = mainCtx, rad = S.rad || 5, sc = S.cam.scale, terrain = S.lens === 'terrain', h = A.hour;
   const day = daylight(h), night = 1 - day;
@@ -1311,10 +1312,13 @@ function drawAnim() {
     const E = pl.a.E + Math.cos(pl.hd) * pl.d, N = pl.a.N + Math.sin(pl.hd) * pl.d; if (!onScreen(E, N)) continue;
     const [x, y] = w2s(E, N), alt = Math.min(1, pl.d / 25000), s = Math.max(7, Math.min(20, 7 + alt * 8 + rad * 0.15));
     const fadeA = Math.min(1, (70000 - pl.d) / 15000);
-    g.save(); g.globalAlpha = fadeA * 0.35; g.translate(x + alt * 14, y + alt * 18); g.rotate(-pl.hd + (pl.arr ? Math.PI : 0) + Math.PI / 4);
-    g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('✈', 0, 0); g.restore();
-    g.save(); g.globalAlpha = fadeA; g.translate(x, y); g.rotate(-pl.hd + (pl.arr ? Math.PI : 0) + Math.PI / 4);
-    g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('✈', 0, 0); g.restore();
+    // nose along the direction of travel (screen y points down, so the world heading flips sign)
+    const ang = -pl.hd + (pl.arr ? Math.PI : 0), k = s / 20;
+    for (const [dx, dy, col, a] of [[alt * 14, alt * 18, '#000', 0.3], [0, 0, '#fff', 1]]) {
+      g.save(); g.globalAlpha = fadeA * a; g.translate(x + dx, y + dy); g.rotate(ang); g.scale(k, k);
+      g.fillStyle = col; g.fill(PLANE); if (col === '#fff') { g.strokeStyle = 'rgba(40,50,60,.6)'; g.lineWidth = 1 / k; g.stroke(PLANE); }
+      g.restore();
+    }
     if (night > 0.3 && Math.sin(A.t * 9 + pl.hd * 10) > 0.6) { g.fillStyle = '#ff4040'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
   }
 }
