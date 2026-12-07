@@ -10,7 +10,7 @@
 <canvas id="map"></canvas>
 
 <header id="topbar">
-  <div class="brand"><span class="cross">✚</span> SwissCiv</div>
+  <div class="brand" title="SwissCiv"><span class="cross">✚</span> Schweiz</div>
   <div id="yields"></div>
   <div id="clock" title="Simulierte Tageszeit: steuert Tag/Nacht, Fahrpläne und Verkehr">
     <button id="ck-play" title="Animation anhalten/fortsetzen" aria-label="Animation anhalten/fortsetzen">⏸</button><span id="ck-time">--:--</span>
@@ -26,7 +26,7 @@
   </div>
 </header>
 
-<aside id="lenses">
+<aside id="lenses" class="hidden">
   <div class="panel-title">Ansichten</div>
   <div id="lens-list"></div>
 </aside>
@@ -49,13 +49,13 @@
   </div>
 </div>
 
-<div id="toggles">
+<div id="toggles" class="hidden">
   <label><input type="checkbox" id="tg-cities" checked> Städte</label>
   <label><input type="checkbox" id="tg-wonders" checked> Weltwunder</label>
   <label><input type="checkbox" id="tg-res" checked> Ressourcen</label>
   <label><input type="checkbox" id="tg-yields"> Erträge</label>
   <label><input type="checkbox" id="tg-rivers" checked> Flüsse</label>
-  <label><input type="checkbox" id="tg-rail"> Eisenbahn</label>
+  <label><input type="checkbox" id="tg-rail" checked> Eisenbahn</label>
   <label><input type="checkbox" id="tg-roads"> Autobahnen</label>
   <label><input type="checkbox" id="tg-improv" checked> Modernisierungen</label>
   <label><input type="checkbox" id="tg-borders" checked> Grenzen</label>
@@ -65,6 +65,10 @@
 </div>
 
 <div id="loading">Vermesse die Eidgenossenschaft…</div>
+<canvas id="minimap" title="Übersichtskarte: klicken oder ziehen zum Navigieren"></canvas>
+<nav id="dock" aria-label="Kartensteuerung"></nav>
+<aside id="city-dock" class="hidden" aria-label="Stadtansicht"></aside>
+<script src="art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

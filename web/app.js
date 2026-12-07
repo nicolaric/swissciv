@@ -133,6 +133,23 @@ async function load() {
   prepLenses();
   // cities: sorted by population for label priority
   S.cities = S.munis.filter(m => m.pop > 0).sort((a, b) => b.pop - a.pop);
+  // per-hex variant hash, draw order (north to south), coastline hexes, city centre hexes
+  S.hh = new Uint32Array(S.N); for (let i = 0; i < S.N; i++) S.hh[i] = hhash(i);
+  S.order = Array.from({ length: S.N }, (_, i) => i).sort((a, b) => S.cy[b] - S.cy[a] || S.cx[a] - S.cx[b]);
+  S.edgeHex = new Uint8Array(S.N); for (let i = 0; i < S.N; i++) for (let d = 0; d < 6; d++) if (S.nb[i * 6 + d] < 0) S.edgeHex[i] = 1;
+  S.cityHex = new Map();
+  for (const m of S.cities) { const i = worldToHex(m.E, m.N); if (i >= 0 && !S.cityHex.has(i)) S.cityHex.set(i, m); }
+  // canton label anchor: population-weighted centre is too urban; use the mean of the canton's hexes
+  const acc = new Map(); for (let i = 0; i < S.N; i++) { const c = S.cantonCodes[S.hex.cols.canton[i]]; if (!acc.has(c)) acc.set(c, [0, 0, 0]); const v = acc.get(c); v[0] += S.cx[i]; v[1] += S.cy[i]; v[2]++; }
+  for (const c of S.cantons) { const v = acc.get(c.canton); if (v) { c.lblE = v[0] / v[2]; c.lblN = v[1] / v[2]; } }
+  // ranks among municipalities for the City View
+  S.rankOf = {};
+  for (const k of ['pop', 'gdp_mchf', 'gdp_per_capita', 'net_income_per_taxpayer', 'pop_change_pct', 'jobs']) {
+    const arr = S.munis.filter(m => m[k] != null).sort((a, b) => b[k] - a[k]); const mp = new Map(); arr.forEach((m, j) => mp.set(m.bfs_nr, j + 1)); S.rankOf[k] = { map: mp, n: arr.length };
+  }
+  for (const k of ['food', 'prod', 'gold', 'sci', 'cult', 'faith']) {
+    const arr = S.munis.filter(m => m.yields).sort((a, b) => (b.yields[k] || 0) - (a.yields[k] || 0)); const mp = new Map(); arr.forEach((m, j) => mp.set(m.bfs_nr, j + 1)); S.rankOf['y_' + k] = { map: mp, n: arr.length };
+  }
 }
 
 function prepLenses() {
@@ -167,15 +184,19 @@ function resize() {
 }
 function draw() { S.dirty = true; }
 
-function terrainColor(i) {
+const TCOL = ['#7f9c4c', '#bba968', '#a49d82', '#e8edef', '#3b7aae', '#d4e8f2', '#9b907d'];
+function hhash(i) { const H = S.hex.cols; let h = (H.q[i] * 73856093) ^ (H.r[i] * 19349663); h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; }
+function terrainColor(i, plain) {
   const H = S.hex.cols; const t = H.t[i];
-  let base = TERRAIN[t].col;
-  if (t !== 4 && t !== 5 && t !== 3) {
-    // gentle tint by elevation for realism
-    const e = H.elev[i]; if (e > 1400 && t !== 6) base = shade(base, Math.min(0.25, (e - 1400) / 4000));
-  }
-  return base;
+  let c = TCOL[t];
+  if (H.feat[i] === 1 && t <= 2) c = t === 2 ? '#7d8a66' : '#5f8442';
+  if (t !== 4 && t !== 5 && t !== 3 && t !== 6) { const e = H.elev[i]; if (e > 1300) c = mixHex(c, '#a39c84', Math.min(0.6, (e - 1300) / 1200)); }
+  if (plain) return c;
+  const j = ((S.hh[i] & 255) / 255 - 0.5) * 0.12;
+  return shade(c.startsWith('#') ? c : rgb2hex(c), j);
 }
+function rgb2hex(s) { const m = s.match(/\d+/g).map(Number); return '#' + m.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); }
+function mixHex(a, b, t) { const x = hex2rgb(a), y = hex2rgb(b); return '#' + x.map((v, k) => Math.round(v + (y[k] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function hexFill(i) {
   const L = S.lensObj;
   if (!L || L.key === 'terrain') return terrainColor(i);
@@ -185,98 +206,102 @@ function hexFill(i) {
   if (t === null) return H.t[i] === 4 ? '#1c3a52' : '#2a3238';
   return ramp(L.palette, t);
 }
+function hexPathAt(x, y, rad) { const c = corners(x, y, rad); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.lineTo(c[0][0], c[0][1]); }
+function townLevel(pop) { return pop >= 200000 ? 6 : pop >= 80000 ? 5 : pop >= 30000 ? 4 : pop >= 12000 ? 3 : pop >= 5000 ? 2 : pop >= 1500 ? 1 : 0; }
 
 function renderStatic() {
   if (!S.hex) return;
   ctx = baseCtx;
-  const H = S.hex.cols, sc = S.cam.scale, R = S.meta.R, rad = R * sc + 0.6;
+  const H = S.hex.cols, sc = S.cam.scale, R = S.meta.R, rad = R * sc + 0.5;
   S.rad = rad;
-  ctx.fillStyle = '#1a1d1f'; ctx.fillRect(0, 0, S.W, S.H);
-  // ocean-ish background pattern
+  // sea-blue surround with a soft vignette
+  const bg = ctx.createRadialGradient(S.W / 2, S.H / 2, Math.min(S.W, S.H) * 0.2, S.W / 2, S.H / 2, Math.max(S.W, S.H) * 0.75);
+  bg.addColorStop(0, '#173350'); bg.addColorStop(1, '#0b1a2b'); ctx.fillStyle = bg; ctx.fillRect(0, 0, S.W, S.H);
   const vis = [];
-  for (let i = 0; i < S.N; i++) {
+  for (const i of S.order) {
     const [x, y] = w2s(S.cx[i], S.cy[i]);
-    if (x < -rad * 2 || y < -rad * 2 || x > S.W + rad * 2 || y > S.H + rad * 2) continue;
+    if (x < -rad * 3 || y < -rad * 3 || x > S.W + rad * 3 || y > S.H + rad * 3) continue;
     vis.push(i);
   }
   S.vis = vis;
   const terrainMode = S.lens === 'terrain';
-  const detail = rad > 9;
+  // soft halo around the country
+  for (const [f, a] of [[3.2, 0.05], [2.4, 0.07], [1.7, 0.09]]) { ctx.fillStyle = `rgba(150,190,215,${a})`; ctx.beginPath();
+    for (const i of vis) if (S.edgeHex[i]) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.moveTo(x + rad * f, y); ctx.arc(x, y, rad * f, 0, 6.3); }
+    ctx.fill(); }
   // fills
-  for (const i of vis) {
-    const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad);
-    ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath();
-    ctx.fillStyle = hexFill(i); ctx.fill();
+  for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.beginPath(); hexPathAt(x, y, rad); ctx.fillStyle = hexFill(i); ctx.fill(); }
+  if (terrainMode && rad >= 3) {
+    // painted ground textures
+    for (const i of vis) {
+      const t = H.t[i], im = H.imp[i], v = S.hh[i]; const [x, y] = w2s(S.cx[i], S.cy[i]);
+      let s = null, a = 1;
+      if (t === 5) s = ART.glacier[v % 4];
+      else if (t === 3) s = ART.snow[v % 4];
+      else if (t === 4) { if (rad > 6) s = ART.waves[v % 4]; }
+      else if (im === 1) { s = ART.farm[v % 6]; a = 0.92; }
+      else if (im === 3) s = ART.vine[v % 4];
+      else if (im === 4) { s = ART.orchard[v % 4]; a = 0.85; }
+      else if (im === 2 && rad > 5) { s = ART.pasture[v % 4]; a = 0.8; }
+      else if (t === 1 && H.feat[i] !== 1) { s = ART.farm[(v >> 3) % 6]; a = 0.45; }
+      if (s) { ctx.globalAlpha = a; ART.blit(ctx, s, x, y, rad); ctx.globalAlpha = 1; }
+      if (rad >= 4 && t !== 4) ART.blit(ctx, ART.VIGNETTE, x, y, rad);
+    }
+    // paper grain
+    if (!S.paperPat) S.paperPat = ctx.createPattern(ART.PAPER, 'repeat');
+    const [ox, oy] = w2s(S.meta.E0, S.meta.N0); S.paperPat.setTransform(new DOMMatrix([1, 0, 0, 1, ox % 256, oy % 256]));
+    ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.28; ctx.fillStyle = S.paperPat;
+    ctx.fillRect(0, 0, S.W, S.H); ctx.restore();
   }
-  // terrain decorations
-  if (terrainMode) for (const i of vis) decorate(i, rad, detail);
-  // hex grid lines
-  if (rad > 7) {
-    ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 0.6); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath(); }
-    ctx.stroke();
+  // hex grid
+  if (rad > 6) {
+    ctx.strokeStyle = terrainMode ? 'rgba(255,250,225,.13)' : 'rgba(0,0,0,.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); for (const i of vis) { const [x, y] = w2s(S.cx[i], S.cy[i]); hexPathAt(x, y, rad - 0.5); } ctx.stroke();
   }
-  if (S.tg.rivers) drawLines(S.lines.rivers.filter(l => (l.w || 1) >= (sc < 0.004 ? 3 : sc < 0.008 ? 2 : 1)), '#4a90d0', w => Math.max(0.8, (w || 1) * Math.max(0.5, Math.min(2.2, sc * 180))), 0.95);
-  if (S.tg.roads) drawLines(S.lines.roads, '#e0a040', () => Math.max(1, Math.min(3, sc * 700)), 0.85);
-  if (S.tg.rail) drawLines(S.lines.rail, '#ddd', () => Math.max(1, Math.min(2.5, sc * 600)), 0.75, [4, 3]);
+  if (S.tg.rivers) {
+    const lst = S.lines.rivers.filter(l => (l.w || 1) >= (sc < 0.004 ? 3 : sc < 0.008 ? 2 : 1));
+    const wf = w => Math.max(0.8, (w || 1) * Math.max(0.5, Math.min(2.4, sc * 190)));
+    drawLines(lst, 'rgba(20,55,90,.55)', w => wf(w) + 1.6, 1);
+    drawLines(lst, '#4f98d8', wf, 1);
+  }
+  if (S.tg.roads) { drawLines(S.lines.roads, 'rgba(70,50,25,.6)', () => Math.max(2, Math.min(5, sc * 900)), 1); drawLines(S.lines.roads, '#ecd59a', () => Math.max(1, Math.min(3, sc * 600)), 1); }
+  if (S.tg.rail && rad > 5) {
+    drawLines(S.lines.rail, 'rgba(60,45,25,.55)', () => Math.max(1.5, Math.min(4, sc * 700)), 0.9);
+    drawLines(S.lines.rail, '#d8c597', () => Math.max(1, Math.min(2.6, sc * 450)), 0.95);
+    if (rad > 12) drawLines(S.lines.rail, '#5b4a30', () => 1, 0.8, [1.5, 3.5]);
+  }
   if (S.tg.borders) drawBorders(rad);
+  // standing objects, back to front
+  if (terrainMode) drawObjects(vis, rad);
+  else if (S.tg.cities) for (const i of vis) { const c = S.cityHex.get(i); if (c && rad > 6) { const l = townLevel(c.pop); if (l) { const [x, y] = w2s(S.cx[i], S.cy[i]); ctx.globalAlpha = 0.85; ART.blit(ctx, ART.town[l - 1][S.hh[i] % 3], x, y, rad); ctx.globalAlpha = 1; } } }
   ctx = topCtx; ctx.clearRect(0, 0, S.W, S.H);
+  if (rad < 16 && S.tg.borders) drawCantonNames(rad);
   if (S.tg.yields && rad > 16) for (const i of vis) drawYields(i, rad);
-  if (S.tg.res && rad > 10 && terrainMode) for (const i of vis) drawResource(i, rad);
+  if (S.tg.res && rad > 14 && terrainMode) for (const i of vis) drawResource(i, rad);
   if (S.tg.wonders) drawWonders(rad);
   if (S.tg.cities) drawCities(rad);
   ctx = mainCtx;
-}
-function drawHover(rad) {
-  for (const [i, col, w] of [[S.hover, 'rgba(255,255,255,.9)', 2], [S.selected, '#f2d98d', 3]]) {
-    if (i < 0) continue; const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 1);
-    ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath();
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
-  }
-  if (S.selMuni && S.muniHexes.has(S.selMuni)) outlineMuni(S.selMuni, rad);
+  S.miniDirty = true;
 }
 
-function decorate(i, rad, detail) {
-  const H = S.hex.cols; const [x, y] = w2s(S.cx[i], S.cy[i]); const t = H.t[i];
-  // hills shading
-  if (H.hill[i] && t !== 6) {
-    ctx.fillStyle = 'rgba(60,40,20,0.22)';
-    ctx.beginPath(); ctx.ellipse(x - rad * 0.25, y + rad * 0.2, rad * 0.42, rad * 0.22, 0, Math.PI, 0); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + rad * 0.3, y + rad * 0.35, rad * 0.32, rad * 0.17, 0, Math.PI, 0); ctx.fill();
-  }
-  if (t === 6) { // mountain glyph
-    const h = rad * 0.85, w = rad * 0.75, snowy = H.elev[i] > 2300;
-    ctx.fillStyle = '#5b5248'; ctx.beginPath(); ctx.moveTo(x - w, y + rad * 0.45); ctx.lineTo(x - w * 0.15, y - h * 0.6); ctx.lineTo(x + w * 0.55, y + rad * 0.45); ctx.fill();
-    ctx.fillStyle = '#4a433b'; ctx.beginPath(); ctx.moveTo(x - w * 0.1, y + rad * 0.45); ctx.lineTo(x + w * 0.45, y - h * 0.35); ctx.lineTo(x + w, y + rad * 0.45); ctx.fill();
-    if (snowy) { ctx.fillStyle = '#f4f7f8'; ctx.beginPath(); ctx.moveTo(x - w * 0.15, y - h * 0.6); ctx.lineTo(x - w * 0.42, y - h * 0.15); ctx.lineTo(x - w * 0.15, y - h * 0.25); ctx.lineTo(x + w * 0.1, y - h * 0.12); ctx.fill(); }
-  }
-  if (t === 4 && detail) { // waves
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x - rad * 0.4, y); ctx.quadraticCurveTo(x - rad * 0.2, y - rad * 0.12, x, y); ctx.quadraticCurveTo(x + rad * 0.2, y + rad * 0.12, x + rad * 0.4, y); ctx.stroke();
-  }
-  if (t === 5) { ctx.strokeStyle = 'rgba(120,170,200,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - rad * .4, y - rad * .1); ctx.lineTo(x + rad * .3, y + rad * .2); ctx.moveTo(x - rad * .2, y + rad * .3); ctx.lineTo(x + rad * .4, y - rad * .2); ctx.stroke(); }
-  if (H.feat[i] === 1) { // woods
-    const n = detail ? 3 : 1; ctx.fillStyle = H.elev[i] > 1000 ? '#1f4a2c' : '#2f6a2a';
-    const offs = [[-0.35, 0.1], [0.3, 0.15], [0, -0.3]];
-    for (let k = 0; k < n; k++) {
-      const ox = x + offs[k][0] * rad, oy = y + offs[k][1] * rad, s = rad * 0.28;
-      ctx.beginPath(); ctx.moveTo(ox, oy - s * 1.3); ctx.lineTo(ox - s * 0.8, oy + s * 0.6); ctx.lineTo(ox + s * 0.8, oy + s * 0.6); ctx.fill();
+function drawObjects(vis, rad) {
+  const H = S.hex.cols;
+  for (const i of vis) {
+    const t = H.t[i], v = S.hh[i], f = H.feat[i], im = H.imp[i], e = H.elev[i]; const [x, y] = w2s(S.cx[i], S.cy[i]);
+    const city = S.tg.cities ? S.cityHex.get(i) : null, lvl = city ? townLevel(city.pop) : 0;
+    if (t === 6) { ART.blit(ctx, ART.mtn[e > 2300 ? 1 : 0][e > 3000 ? 1 : 0][v % 4], x, y, rad, 1.3); continue; }
+    if (t === 4 || t === 5) continue;
+    if (lvl && rad > 3.5) { ART.blit(ctx, ART.town[lvl - 1][v % 3], x, y, rad); continue; }
+    if (f === 1) { ART.blit(ctx, ART.forest[e > 1100 ? 0 : e < 650 ? 1 : 2][v % 4], x, y, rad, 1.08); continue; }
+    if (S.tg.improv && rad > 4) {
+      if (im === 7) { ART.blit(ctx, ART.town[(H.urban[i] || 0) > 0.45 ? 1 : 0][v % 3], x, y, rad); continue; }
+      if (im === 8) { ART.blit(ctx, ART.industry[v % 3], x, y, rad); continue; }
+      if (im === 5) ART.blit(ctx, ART.quarry[0], x, y, rad);
+      if (im === 6 && rad > 7) ART.blit(ctx, ART.alp[v % 4], x, y, rad);
     }
-  } else if (H.feat[i] === 2 && detail) {
-    ctx.strokeStyle = '#3e7a6a'; ctx.lineWidth = 1; ctx.beginPath();
-    for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * rad * 0.25, y + rad * 0.2); ctx.lineTo(x + k * rad * 0.25, y - rad * 0.15); }
-    ctx.stroke();
-  }
-  if (S.tg.improv && detail) {
-    const im = H.imp[i];
-    if (im === 1) { ctx.strokeStyle = 'rgba(230,210,120,.55)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -2; k <= 2; k++) { ctx.moveTo(x - rad * .45, y + k * rad * .12); ctx.lineTo(x + rad * .45, y + k * rad * .12); } ctx.stroke(); }
-    else if (im === 3) { ctx.fillStyle = '#6b2a5c'; for (let k = -1; k <= 1; k++) for (let l = -1; l <= 1; l++) { ctx.beginPath(); ctx.arc(x + k * rad * .25, y + l * rad * .22, rad * .06, 0, 7); ctx.fill(); } }
-    else if (im === 7 || im === 8) {
-      ctx.fillStyle = im === 7 ? 'rgba(200,190,175,.9)' : 'rgba(150,140,140,.9)';
-      const u = H.urban[i] || 0.3, nb = Math.max(1, Math.round(u * 6));
-      for (let k = 0; k < nb; k++) { const a = k * 2.4, d = rad * 0.35 * Math.sqrt(k / nb); const bx = x + d * Math.cos(a), by = y + d * Math.sin(a); ctx.fillRect(bx - rad * .1, by - rad * .14, rad * .2, rad * .2); ctx.fillStyle = shade(im === 7 ? '#b84a32' : '#666', 0); ctx.fillRect(bx - rad * .11, by - rad * .2, rad * .22, rad * .07); ctx.fillStyle = im === 7 ? 'rgba(200,190,175,.9)' : 'rgba(150,140,140,.9)'; }
-    } else if (im === 5) { ctx.fillStyle = '#8a7f73'; ctx.beginPath(); ctx.arc(x, y, rad * .2, 0, 7); ctx.fill(); }
+    if (H.hill[i]) { ART.blit(ctx, ART.hills[v % 4], x, y, rad); continue; }
+    if (f === 2) { ART.blit(ctx, ART.marsh[v % 2], x, y, rad); continue; }
+    if (rad > 7) { if (t === 0 && im !== 1) ART.blit(ctx, ART.tufts[v % 4], x, y, rad); else if (t === 2) ART.blit(ctx, ART.shrubs[v % 4], x, y, rad); }
   }
 }
 
@@ -297,27 +322,31 @@ function drawLines(list, col, widthFn, alpha, dash) {
 
 function drawBorders(rad) {
   const H = S.hex.cols;
-  const showMuni = rad > 14;
   ctx.lineCap = 'round';
+  const band = [], line = [], nat = [], muni = [];
   for (const i of S.vis) {
-    const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 1.2);
+    const [x, y] = w2s(S.cx[i], S.cy[i]);
     const ca = H.canton[i];
     for (let d = 0; d < 6; d++) {
       const j = S.nb[i * 6 + d]; const [k0, k1] = EDGE[d];
-      if (j < 0 || H.canton[j] !== ca) {
-        const civ = S.cantonBy.get(S.cantonCodes[ca]);
-        ctx.strokeStyle = civ ? civ.color : '#fff'; ctx.lineWidth = Math.max(1.5, Math.min(4, rad * 0.16));
-        ctx.beginPath(); ctx.moveTo(c[k0][0], c[k0][1]); ctx.lineTo(c[k1][0], c[k1][1]); ctx.stroke();
-        if (j < 0) { // national border: red outer line
-          const c2 = corners(x, y, rad + 0.2); ctx.strokeStyle = '#d52b1e'; ctx.lineWidth = Math.max(1.5, Math.min(3, rad * .1));
-          ctx.beginPath(); ctx.moveTo(c2[k0][0], c2[k0][1]); ctx.lineTo(c2[k1][0], c2[k1][1]); ctx.stroke();
-        }
-      } else if (showMuni && H.muni[j] !== H.muni[i]) {
-        ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
-        ctx.beginPath(); ctx.moveTo(c[k0][0], c[k0][1]); ctx.lineTo(c[k1][0], c[k1][1]); ctx.stroke(); ctx.setLineDash([]);
-      }
+      if (j < 0) nat.push([x, y, k0, k1]);
+      if (j < 0 || H.canton[j] !== ca) { band.push([x, y, k0, k1, ca]); line.push([x, y, k0, k1, ca]); }
+      else if (rad > 18 && H.muni[j] !== H.muni[i]) muni.push([x, y, k0, k1]);
     }
   }
+  const seg = (arr, r, style, width, dash) => {
+    const by = new Map(); for (const s of arr) { const k = style(s); if (!by.has(k)) by.set(k, []); by.get(k).push(s); }
+    for (const [col, ss] of by) { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath();
+      for (const [x, y, k0, k1] of ss) { const c = corners(x, y, r); ctx.moveTo(c[k0][0], c[k0][1]); ctx.lineTo(c[k1][0], c[k1][1]); } ctx.stroke(); }
+    ctx.setLineDash([]);
+  };
+  const civCol = ca => S.cantonBy.get(S.cantonCodes[ca])?.color || '#fff';
+  if (rad > 9) { ctx.globalAlpha = 0.28; seg(band, rad * 0.83, s => civCol(s[4]), rad * 0.3); ctx.globalAlpha = 1; }
+  seg(line, rad * 0.965, () => 'rgba(15,12,8,.55)', Math.max(2.4, rad * 0.11));
+  seg(line, rad * 0.965, s => civCol(s[4]), Math.max(1.4, rad * 0.065));
+  seg(muni, rad, () => 'rgba(255,250,230,.25)', 1, [2, 3]);
+  seg(nat, rad * 1.01, () => 'rgba(10,8,5,.7)', Math.max(3, rad * 0.16));
+  seg(nat, rad * 1.01, () => '#f1e2b8', Math.max(1.4, rad * 0.07));
 }
 function outlineMuni(bfs, rad) {
   const H = S.hex.cols; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
@@ -325,6 +354,20 @@ function outlineMuni(bfs, rad) {
     const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 0.5);
     for (let d = 0; d < 6; d++) { const j = S.nb[i * 6 + d]; if (j >= 0 && H.muni[j] === bfs) continue; const [k0, k1] = EDGE[d]; ctx.beginPath(); ctx.moveTo(c[k0][0], c[k0][1]); ctx.lineTo(c[k1][0], c[k1][1]); ctx.stroke(); }
   }
+}
+function drawCantonNames(rad) {
+  if (rad < 2.5) return;
+  const fs = Math.max(12, Math.min(26, rad * 2.3));
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `small-caps 600 ${fs}px Georgia, 'Times New Roman', serif`; ctx.letterSpacing = `${Math.round(fs * 0.35)}px`;
+  for (const c of S.cantons) {
+    if (!c.E) continue; const [x, y] = w2s(c.lblE ?? c.E, c.lblN ?? c.N);
+    if (x < -100 || y < -30 || x > S.W + 100 || y > S.H + 30) continue;
+    const txt = (rad < 6 ? c.canton : c.name).toUpperCase();
+    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,246,220,.5)'; ctx.strokeText(txt, x, y);
+    ctx.fillStyle = 'rgba(45,30,14,.78)'; ctx.fillText(txt, x, y);
+  }
+  ctx.restore();
 }
 function drawYields(i, rad) {
   const H = S.hex.cols; const [x, y] = w2s(S.cx[i], S.cy[i]);
@@ -334,6 +377,7 @@ function drawYields(i, rad) {
   ctx.font = `bold ${Math.round(s * 1.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const [key, v] of ys) {
     const ox = x + (k - (n - 1) / 2) * s * 2.3, oy = y + rad * 0.45;
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(ox + 1, oy + 1, s, 0, 7); ctx.fill();
     ctx.fillStyle = YCOL[key]; ctx.beginPath(); ctx.arc(ox, oy, s, 0, 7); ctx.fill();
     ctx.fillStyle = '#111'; ctx.fillText(v, ox, oy + 0.5); k++;
   }
@@ -341,54 +385,108 @@ function drawYields(i, rad) {
 function drawResource(i, rad) {
   const H = S.hex.cols; const r = H.res[i]; if (r < 0 || r === undefined || r === null) return;
   const [x, y] = w2s(S.cx[i], S.cy[i]);
-  const s = Math.min(16, rad * 0.32);
-  ctx.fillStyle = 'rgba(20,20,20,.55)'; ctx.beginPath(); ctx.arc(x + rad * .42, y - rad * .32, s * .75, 0, 7); ctx.fill();
-  ctx.font = `${Math.round(s)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(RES[r].ico, x + rad * .42, y - rad * .3);
+  const s = Math.min(11, rad * 0.19), cx = x + rad * .5, cy = y - rad * .42;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(cx + 1, cy + 1.5, s, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(cx - s * .3, cy - s * .3, 1, cx, cy, s); g.addColorStop(0, '#2b3d52'); g.addColorStop(1, '#121c28');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, s, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#d9bd72'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.font = `${Math.round(s * 1.1)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(RES[r].ico, cx, cy + 1);
 }
 function drawWonders(rad) {
   const minRank = rad > 14 ? 999 : rad > 7 ? 30 : 14;
   for (const w of S.wonders) {
     if (w.rank > minRank) continue;
     const [x, y] = w2s(w.E, w.N); if (x < -30 || y < -30 || x > S.W + 30 || y > S.H + 30) continue;
-    const s = Math.max(14, Math.min(26, rad * 0.9));
+    const s = Math.max(9, Math.min(17, rad * 0.5));
     ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = w.kind === 'natural' ? 'rgba(30,90,60,.92)' : 'rgba(110,80,20,.92)';
-    ctx.strokeStyle = '#f2d98d'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; ctx.lineTo(s * .62 * Math.cos(a), s * .62 * Math.sin(a)); } ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.font = `${Math.round(s * .6)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(w.icon || '★', 0, 1);
-    if (rad > 10) { ctx.font = '600 11px Georgia, serif'; ctx.fillStyle = '#f2d98d'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3; ctx.strokeText(w.name, 0, s * .62 + 9); ctx.fillText(w.name, 0, s * .62 + 9); }
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(1.5, 2, s + 2, 0, 7); ctx.fill();
+    const ring = ctx.createLinearGradient(0, -s, 0, s); ring.addColorStop(0, '#f6e3a4'); ring.addColorStop(1, '#a37b2c');
+    ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(0, 0, s + 2, 0, 7); ctx.fill();
+    const inner = ctx.createRadialGradient(-s * .3, -s * .3, 1, 0, 0, s); inner.addColorStop(0, w.kind === 'natural' ? '#2f6e53' : '#6e4d1e'); inner.addColorStop(1, w.kind === 'natural' ? '#173a2b' : '#3a2810');
+    ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.fill();
+    ctx.font = `${Math.round(s * 1.05)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(w.icon || '★', 0, 1);
+    if (rad > 10) {
+      ctx.font = 'small-caps 600 11px Georgia, serif'; ctx.letterSpacing = '0.5px';
+      const tw = ctx.measureText(w.name).width + 12;
+      ctx.fillStyle = 'rgba(14,20,30,.82)'; roundRect(-tw / 2, s + 4, tw, 15, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(217,189,114,.6)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#f2e3b3'; ctx.fillText(w.name, 0, s + 12); ctx.letterSpacing = '0px';
+    }
     ctx.restore();
   }
 }
 function citySize(pop) { return Math.max(1, Math.round(3 * Math.log10(Math.max(pop, 100) / 100))); }
+function popShort(p) { return p >= 1e6 ? (p / 1e6).toFixed(1) + 'M' : p >= 1e4 ? Math.round(p / 1e3) + 'k' : p >= 1e3 ? (p / 1e3).toFixed(1) + 'k' : String(Math.round(p)); }
+function lighten(hex, a) { return shade(hex.startsWith('#') ? hex : rgb2hex(hex), a); }
 function drawCities(rad) {
-  // label priority: population; thin by screen distance
   const placed = []; S.cityBoxes = [];
-  const maxN = rad > 25 ? 2000 : rad > 12 ? 400 : rad > 8 ? 90 : rad > 5.5 ? 45 : 28;
+  const area = S.W * S.H, maxN = rad > 40 ? area / 15000 : rad > 25 ? area / 24000 : rad > 12 ? area / 30000 : rad > 8 ? 34 : rad > 5.5 ? 26 : 18;
+  const minPop = rad > 40 ? 0 : rad > 25 ? 1500 : rad > 12 ? 4000 : 6000;
+  const showY = rad > 28;
   let n = 0;
   for (const m of S.cities) {
     if (n >= maxN) break;
-    const [x, y] = w2s(m.E, m.N); if (x < -80 || y < -30 || x > S.W + 80 || y > S.H + 30) continue;
-    const label = m.name; ctx.font = '600 12px Georgia, serif'; const tw = ctx.measureText(label).width + 34;
-    const box = [x - tw / 2, y - 26, x + tw / 2, y - 8];
-    if (placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
-    placed.push(box); n++; S.cityBoxes.push([...box, m, x, y]);
+    if (m.pop < minPop && !m.capital) continue;
+    const [x, y0] = w2s(m.E, m.N); if (x < -120 || y0 < -40 || x > S.W + 120 || y0 > S.H + 40) continue;
+    const big = m.pop >= 20000 || rad > 20;
+    const fs = big ? 13 : 12, H = big ? 22 : 19;
+    ctx.font = `small-caps 600 ${fs}px Georgia, serif`; ctx.letterSpacing = '0.6px';
+    const nameW = ctx.measureText(m.name).width;
+    ctx.font = `bold ${fs - 2}px Inter, system-ui, sans-serif`; ctx.letterSpacing = '0px';
+    const ptxt = popShort(m.pop), pW = ctx.measureText(ptxt).width + 12;
+    const iconW = H - 4, W = pW + nameW + iconW + 18;
+    const y = y0 - H - 10 - Math.min(10, rad * 0.25);
+    const yl = showY && m.pop >= 15000 && m.yields;
+    const box = [x - W / 2, y, x + W / 2, y + H + (yl ? 17 : 0)];
+    if (placed.some(b => !(box[2] < b[0] - 10 || box[0] > b[2] + 10 || box[3] < b[1] - 8 || box[1] > b[3] + 8))) continue;
+    placed.push(box); n++; S.cityBoxes.push([...box, m, x, y0]);
     const civ = S.cantonBy.get(m.canton) || { color: '#888', color2: '#fff' };
-    // city centre marker
-    ctx.fillStyle = civ.color; ctx.strokeStyle = civ.color2 || '#fff'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, y, Math.max(3, Math.min(7, rad * .22)), 0, 7); ctx.fill(); ctx.stroke();
-    if (m.capital) { ctx.fillStyle = '#f2d98d'; ctx.font = '11px serif'; ctx.textAlign = 'center'; ctx.fillText(m.capital === 'federal' ? '★' : '✦', x, y - 7 - Math.min(7, rad * .22)); }
-    // banner
-    ctx.fillStyle = 'rgba(10,14,18,.85)'; ctx.strokeStyle = civ.color; ctx.lineWidth = 2;
-    roundRect(box[0], box[1] - 6, tw, 19, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = civ.color; ctx.beginPath(); ctx.arc(box[0] + 10, box[1] + 3.5, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = civ.color2 || '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(citySize(m.pop), box[0] + 10, box[1] + 4);
-    ctx.fillStyle = '#f3ecd8'; ctx.font = '600 12px Georgia, serif'; ctx.textAlign = 'left';
-    ctx.fillText(label, box[0] + 22, box[1] + 4);
+    const bx = box[0];
+    // pointer
+    ctx.fillStyle = 'rgba(16,24,36,.92)'; ctx.beginPath(); ctx.moveTo(x - 5, y + H - 1); ctx.lineTo(x + 5, y + H - 1); ctx.lineTo(x, y + H + 6); ctx.closePath(); ctx.fill();
+    // plate
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    const pg = ctx.createLinearGradient(0, y, 0, y + H); pg.addColorStop(0, '#26374f'); pg.addColorStop(1, '#111b2a');
+    ctx.fillStyle = pg; roundRect(bx, y, W, H, 4); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(226,204,150,.55)'; ctx.lineWidth = 1; roundRect(bx + 0.5, y + 0.5, W - 1, H - 1, 4); ctx.stroke();
+    // population pill in civ colour
+    const cg = ctx.createLinearGradient(0, y, 0, y + H); cg.addColorStop(0, lighten(civ.color, 0.25)); cg.addColorStop(1, lighten(civ.color, -0.2));
+    ctx.fillStyle = cg; roundRect(bx + 2, y + 2, pW + 4, H - 4, 3); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx + pW + 6, y + 2); ctx.lineTo(bx + pW + 11, y + H / 2); ctx.lineTo(bx + pW + 6, y + H - 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = `bold ${fs - 2}px Inter, system-ui, sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 2; ctx.fillText(ptxt, bx + 4 + pW / 2, y + H / 2 + 0.5); ctx.shadowBlur = 0;
+    // name
+    ctx.font = `small-caps 600 ${fs}px Georgia, serif`; ctx.letterSpacing = '0.6px'; ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left';
+    ctx.fillText(m.name, bx + pW + 15, y + H / 2 + 0.5); ctx.letterSpacing = '0px';
+    // emblem: capital star or the defining district
+    const ix = bx + W - iconW / 2 - 3, iy = y + H / 2, ir = iconW / 2 - 1;
+    ctx.fillStyle = '#0c131d'; ctx.beginPath(); ctx.arc(ix, iy, ir, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(226,204,150,.7)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = 'center';
+    if (m.capital) { ctx.fillStyle = '#f2d98d'; ctx.font = `${Math.round(ir * 1.5)}px serif`; ctx.fillText(m.capital === 'federal' ? '★' : '✦', ix, iy + 1); }
+    else { ctx.font = `${Math.round(ir * 1.25)}px serif`; ctx.fillText(m.districts?.[0]?.icon || '🏠', ix, iy + 1); }
+    if (yl) {
+      const ks = ['food', 'prod', 'gold', 'sci', 'cult'], ic = ['🌾', '⚙️', '💰', '🧪', '🎭'];
+      ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+      const parts = ks.map((k, j) => [ic[j], String(m.yields[k] ?? 0), YCOL[k]]);
+      const pw = parts.reduce((a, p) => a + ctx.measureText(p[1]).width + 19, 0) + 6;
+      const yx = x - pw / 2, yy = y + H + 1;
+      ctx.fillStyle = 'rgba(10,16,26,.86)'; roundRect(yx, yy, pw, 15, 3); ctx.fill(); ctx.strokeStyle = 'rgba(226,204,150,.3)'; ctx.stroke();
+      let cx = yx + 5; ctx.textAlign = 'left';
+      for (const [e, v, col] of parts) { ctx.font = '9px serif'; ctx.fillText(e, cx, yy + 8); cx += 12; ctx.font = 'bold 10px Inter, system-ui, sans-serif'; ctx.fillStyle = col; ctx.fillText(v, cx, yy + 8); cx += ctx.measureText(v).width + 7; ctx.fillStyle = '#fff'; }
+    }
   }
 }
+
+function drawHover(rad) {
+  for (const [i, col, w] of [[S.hover, 'rgba(255,255,255,.9)', 2], [S.selected, '#f2d98d', 3]]) {
+    if (i < 0) continue; const [x, y] = w2s(S.cx[i], S.cy[i]); const c = corners(x, y, rad - 1);
+    ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (let k = 1; k < 6; k++) ctx.lineTo(c[k][0], c[k][1]); ctx.closePath();
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+  }
+  if (S.selMuni && S.muniHexes.has(S.selMuni)) outlineMuni(S.selMuni, rad);
+}
+
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 // ---------- interaction ----------
@@ -518,9 +616,9 @@ function buildLensUI() {
   $$('.lens-group').forEach(h => h.onclick = () => { const g = h.dataset.g; if (S.openGroups.has(g)) S.openGroups.delete(g); else S.openGroups.add(g); buildLensUI(); });
 }
 function setLens(k) {
-  S.lens = k; S.lensObj = S.allLenses.find(L => L.key === k);
+  S.lens = k; S.lensObj = S.allLenses.find(L => L.key === k); document.body.classList.toggle('lens-terrain', k === 'terrain');
   $$('.lens').forEach(b => b.classList.toggle('active', b.dataset.k === k));
-  renderLegend(); draw();
+  renderLegend(); draw(); if ($('#dock').innerHTML) buildDock();
   const url = new URL(location); url.searchParams.set('lens', k); history.replaceState(null, '', url);
 }
 function renderLegend() {
@@ -571,7 +669,7 @@ function buildSearch() {
 function modal(html) { $('#modal-content').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modal-box').scrollTop = 0; }
 $('#modal-close').onclick = () => $('#modal').classList.add('hidden');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.add('hidden'); });
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').classList.add('hidden'); $('#tile-panel').classList.add('hidden'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').classList.contains('hidden')) $('#modal').classList.add('hidden'); else if (!$('#city-dock').classList.contains('hidden')) closeCity(); $('#tile-panel').classList.add('hidden'); } });
 function srcLink(id) { const s = S.sources.find(x => x.id === id); return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher || s.title)}</a>` : esc(id); }
 function bars(rows, opts = {}) { // rows: [{label, v, nat, color, txt}]
   const max = opts.max ?? Math.max(...rows.map(r => Math.max(r.v || 0, r.nat || 0)), 1e-9);
@@ -580,49 +678,147 @@ function bars(rows, opts = {}) { // rows: [{label, v, nat, color, txt}]
     <span class="n">${r.txt ?? fmt(r.v, opts.unit)}</span></div>`).join('');
 }
 
-// ---------- City View ----------
-function openCity(bfs) {
+// ---------- City View (docked side panel) ----------
+const PERSON = (col, up) => `<svg class="fig${up ? ' up' : ''}" viewBox="0 0 16 26" width="15" height="25" aria-hidden="true"><circle cx="8" cy="5" r="3.6" fill="${col}"/><path d="M2.2 24v-8.2C2.2 12 4.8 10 8 10s5.8 2 5.8 5.8V24Z" fill="${col}"/><path d="M8 10c-1.4 0-2.6.4-3.6 1.1L8 16l3.6-4.9C10.6 10.4 9.4 10 8 10Z" fill="rgba(255,255,255,.28)"/></svg>`;
+function largestRemainder(shares, total) {
+  const raw = shares.map(s => s * total), fl = raw.map(Math.floor); let rest = total - fl.reduce((a, b) => a + b, 0);
+  raw.map((v, k) => [v - fl[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (rest > 0) { fl[k]++; rest--; } });
+  return fl;
+}
+function meter(label, val, nat, unit, opts = {}) {
+  const max = opts.max ?? (Math.max(val || 0, nat || 0) * 1.35 || 1);
+  const good = opts.goodHigh === undefined ? '' : ((val > nat) === opts.goodHigh ? 'good' : 'bad');
+  return `<div class="cv-stat"><div class="cv-stat-top"><span class="sl">${opts.icon ? opts.icon + ' ' : ''}${esc(label)}</span><span class="sv"><b>${fmt(val, unit)}</b>${nat != null ? `<small>CH ${fmt(nat, unit)}</small>` : ''}</span></div>
+    <div class="cv-meter ${good}"><i style="width:${Math.min(100, 100 * (val || 0) / max)}%"></i>${nat != null ? `<b class="ch" style="left:${Math.min(100, 100 * nat / max)}%" title="Schweiz"></b>` : ''}</div></div>`;
+}
+function rankBadge(key, bfs, label, inv) {
+  const R = S.rankOf[key]; if (!R || !R.map.has(bfs)) return '';
+  const r = R.map.get(bfs), p = r / R.n, cls = p <= 0.02 ? 'gold' : p <= 0.15 ? 'silver' : 'bronze';
+  return `<div class="cv-rank ${cls}" title="${esc(label)}: Rang ${r} von ${R.n} Gemeinden (1 = ${inv || 'höchster Wert'})"><span class="cv-medal">#${r}</span><span class="cv-rank-l">${esc(label)}</span></div>`;
+}
+function figRow(title, sub, parts, total, note) { // parts: [{label, share, nat, color}]
+  const n = largestRemainder(parts.map(p => p.share), total);
+  const figs = parts.map((p, k) => Array.from({ length: n[k] }, () => `<span title="${esc(p.label)}: ${fmt(p.share * 100, '%')}${p.nat != null ? ` (CH ${fmt(p.nat * 100, '%')})` : ''}">${PERSON(p.color, p.nat && p.share > 1.5 * p.nat)}</span>`).join('')).join('');
+  const natBar = parts.some(p => p.nat != null) ? `<div class="cv-cz-ch"><span>CH</span><div>${parts.map(p => `<i style="flex:${p.nat || 0};background:${p.color}" title="${esc(p.label)}: ${fmt((p.nat || 0) * 100, '%')} in der Schweiz"></i>`).join('')}</div></div>` : '';
+  const legend = parts.map(p => { const up = p.nat && p.share >= 1.5 * p.nat, dn = p.nat && p.share <= 0.67 * p.nat;
+    return `<span class="cv-cz-k${p.share < 0.5 / total ? ' zero' : ''}" title="${esc(p.label)}: ${fmt(p.share * 100, '%')}${p.nat != null ? ` (CH ${fmt(p.nat * 100, '%')})` : ''}"><i style="background:${p.color}"></i>${esc(p.short || p.label)} <small>${Math.round(p.share * 100)}%</small>${up ? '<em class="up">▲</em>' : dn ? '<em class="down">▼</em>' : ''}</span>`; }).join('');
+  return `<div class="cv-cz-row"><div class="cv-cz-h"><b>${esc(title)}</b><span>${esc(sub)}</span></div><div class="cv-figs">${figs}</div>${natBar}<div class="cv-cz-out">${esc(note)}</div><div class="cv-cz-legend">${legend}</div></div>`;
+}
+function openCity(bfs, tab) {
   const m = S.muniBy.get(bfs); if (!m) return;
   S.selMuni = bfs; draw();
+  $('#modal').classList.add('hidden'); $('#tile-panel').classList.add('hidden');
   const civ = S.cantonBy.get(m.canton) || {};
-  const nat = S.meta.national || {};
+  const F = k => S.muniFields.find(f => f.key === k) || {};
+  const nat = k => F(k).nat;
   const y = m.yields || {};
-  const dists = (m.districts || []).map(d => `<div class="card"><div class="ctitle"><span class="ico">${d.icon}</span>${esc(d.name)}${d.level ? ` <span class="pill">${esc(d.level)}</span>` : ''}</div><div class="why">${esc(d.why)}</div></div>`).join('') || '<div class="sub">Kein spezialisierter Bezirk: Die Arbeitsplätze entsprechen dem Schweizer Mix (oder sind zu wenige für eine Aussage).</div>';
   const cdef = S.meta.citizens || [];
-  const per = Math.max(1, (m.jobs || 0) / 30);
-  const cit = (m.cit || []).map((sh, k) => ({ ...cdef[k], share: sh, n: Math.round(sh * (m.jobs || 0) / per) }));
-  m.cit_per = Math.round(per);
-  m.parties = m.nr23_SVP != null ? (S.meta.parties || []).filter(p => m[p.key] != null && (m[p.key] > 0.5 || ['SVP', 'SP', 'FDP', 'Mitte'].includes(p.name))).map(p => ({ name: p.name, v: m[p.key], nat: p.nat, color: p.color })) : null;
-  m.votes = (S.meta.votes || []).filter(v => m[v.key] != null).map(v => ({ t: v.title, v: m[v.key], nat: v.nat }));
-  const citIcons = cit.map(c => Array.from({ length: c.n }, () => `<span class="citizen" style="background:${c.color}" title="${esc(c.name)}">${c.icon}</span>`).join('')).join('');
-  const citBars = bars(cit.map(c => ({ label: c.icon + ' ' + c.name, v: c.share, nat: c.nat, color: c.color, txt: `${fmt(c.share * 100, '%')}`, title: c.desc })), { max: Math.max(...cit.map(c => Math.max(c.share, c.nat)), 0.01) });
-  const highlights = (m.highlights || []).map(h => `<li>${esc(h)}</li>`).join('');
-  const bld = (m.buildings || []).map(b => `<div class="card"><div class="ctitle"><span class="ico">${b.icon}</span>${esc(b.name)}</div><div class="why">${esc(b.why)}</div></div>`).join('');
-  const wond = S.wonders.filter(w => w.bfs_nr === bfs).map(w => `<div class="card" style="cursor:pointer" data-w="${esc(w.name)}"><div class="ctitle"><span class="ico">${w.icon}</span>${esc(w.name)}</div><div class="why">${esc(w.rule)}</div></div>`).join('');
-  const groups = {};
-  for (const f of S.muniFields) { if (m[f.key] === undefined || m[f.key] === null || f.hidden) continue; (groups[f.group] ||= []).push(f); }
-  const statsHtml = Object.entries(groups).map(([g, fs]) => `<div class="card"><div class="ctitle">${esc(g)}</div><div class="kv">${fs.map(f => `<div title="${esc(f.desc || '')}">${esc(f.label)}</div><div>${fmt(m[f.key], f.unit)}${f.nat !== undefined && f.nat !== null ? ` <span class="sub">(CH ${fmt(f.nat, f.unit)})</span>` : ''}</div>`).join('')}</div></div>`).join('');
-  const party = m.parties ? bars(m.parties.map(p => ({ label: p.name, v: p.v, nat: p.nat, color: p.color, txt: fmt(p.v, '%') })), { max: 60 }) : '';
-  modal(`
-    <div style="display:flex;gap:14px;align-items:center">
-      <div style="width:56px;height:56px;border-radius:50%;background:${civ.color};border:3px solid ${civ.color2 || '#fff'};display:flex;align-items:center;justify-content:center;font:bold 24px Georgia;color:${civ.color2 || '#fff'}">${citySize(m.pop)}</div>
-      <div><h1>${esc(m.name)}</h1><div class="sub">${esc(civ.name || m.canton)} · ${esc(m.district_name || '')} · ${esc(m.lang_label || '')} · ${fmt(m.pop)} Einwohner · ${fmt(m.area_km2, 'km²')}
-      ${m.capital === 'federal' ? ' · ★ Bundesstadt' : m.capital ? ' · ✦ Kantonshauptort' : ''}</div></div>
+  const top = m.districts?.[0];
+  const natPopTot = S.meta.national?.pop || 1, natGdp = S.meta.national?.gdp_mchf || 1;
+  const growth = m.pop_change_pct;
+  // ---- header
+  const head = `<header class="cv-head" style="--sc:${civ.color}">
+    <div class="cv-ribbon"></div>
+    <button class="cv-close" title="Zurück zur Karte (Esc)" aria-label="Stadtansicht schliessen">✕</button>
+    <div class="cv-kind">Stadtansicht · ${m.capital === 'federal' ? 'Bundesstadt' : m.capital ? 'Kantonshauptort' : 'Gemeinde'}</div>
+    <div class="cv-title">
+      <div class="cv-crest" style="--sc:${civ.color};--sc2:${civ.color2 || '#fff'}"><span>${popShort(m.pop)}</span></div>
+      <div class="cv-tt"><h2 class="cv-name">${esc(m.name)}</h2>
+        <div class="cv-full">${[m.district_name ? 'Bezirk ' + esc(m.district_name) : '', esc(m.lang_label || ''), fmt(m.area_km2, 'km²')].filter(Boolean).join(' · ')}</div>
+        ${top ? `<span class="cv-type" title="${esc(top.why)}">${top.icon} ${esc(top.name)}</span>` : '<span class="cv-type plain">Gemischte Wirtschaft</span>'}
+        <div class="chips"><button class="chip" data-civ="${m.canton}" style="--cc:${civ.color}" title="${esc(civ.name || '')}">${m.canton} · ${esc(civ.name || '')}</button></div>
+      </div>
     </div>
-    <div class="yrow" style="margin-top:12px">${['food', 'prod', 'gold', 'sci', 'cult', 'faith'].map(k => `<span class="ychip" style="color:${YCOL[k]}" title="${esc(S.meta.yield_desc?.[k] || '')}">${ICON[k]} ${y[k] ?? 0}</span>`).join('')}
-      <span class="ychip">💼 ${fmt(m.jobs)} Arbeitsplätze</span>${m.gdp_mchf ? `<span class="ychip">BIP ≈ ${fmt(m.gdp_mchf * 1e6)} CHF</span>` : ''}</div>
-    ${highlights ? `<ul>${highlights}</ul>` : ''}
-    <h2>Bezirke</h2><div class="sub" style="margin-bottom:6px">Ein Bezirk entsteht, wenn der Anteil der lokalen Arbeitsplätze in einer Branche weit über dem Schweizer Anteil liegt (Standortquotient) oder wenn hier eine reale Institution ansässig ist.</div>
-    <div class="grid3">${dists}</div>
-    <h2>Bürger</h2><div class="sub">Jedes Symbol steht für rund ${fmt(m.cit_per)} Beschäftigte, nach Branche der lokalen Arbeitsplätze (STATENT). Weisse Linie = Schweizer Anteil.</div>
-    <div class="citizens">${citIcons}</div>${citBars}
-    ${bld ? `<h2>Gebäude</h2><div class="grid3">${bld}</div>` : ''}
-    ${wond ? `<h2>Weltwunder</h2><div class="grid3">${wond}</div>` : ''}
-    ${party ? `<h2>Regierung</h2><div class="sub">Nationalrat 2023, Parteistärke hier im Vergleich zur Schweiz (weisse Linie)</div>${party}` : ''}
-    ${m.votes?.length ? `<h3>Volksabstimmungen (Ja-Anteil in %)</h3>${bars(m.votes.map(v => ({ label: v.t, v: v.v, nat: v.nat, color: v.v >= 50 ? '#4caf50' : '#c0392b', txt: fmt(v.v, '%'), title: v.t })), { max: 100, cols: '260px 1fr 60px' })}` : ''}
-    <h2>Statistiken</h2><div class="grid3">${statsHtml}</div>
-    <p class="src">Alle Werte stammen aus der amtlichen Statistik; die vollständige Quellenliste unter «?». Die Erträge sind SwissCiv-Umrechnungen: ${esc(S.meta.yield_rule || '')}</p>`);
-  $$('[data-w]').forEach(el => el.onclick = () => openWonder(S.wonders.find(w => w.name === el.dataset.w)));
+    <div class="cv-headline">
+      <div class="cv-big"><span class="lbl">👥 Einwohner</span><b>${Math.round(m.pop).toLocaleString('de-CH')}</b>${growth != null ? `<span class="cv-growth ${growth >= 0 ? 'good' : 'bad'}" title="Bevölkerungsentwicklung 2010–2019 (Regionalporträt). Schweiz: ${fmt(nat('pop_change_pct'), '%')}">${growth >= 0 ? '▲' : '▼'} ${fmt(Math.abs(growth), '%')} <small>seit 2010</small></span>` : ''}</div>
+      <div class="cv-big"><span class="lbl">💰 BIP (geschätzt)</span><b>${m.gdp_mchf ? fmt(m.gdp_mchf * 1e6) : '—'}</b><span class="cv-sub">${m.gdp_per_capita ? fmt(m.gdp_per_capita) + ' CHF pro Kopf' : ''}</span></div>
+    </div>
+    <div class="cv-ranks">${rankBadge('pop', bfs, 'Einwohner')}${rankBadge('gdp_mchf', bfs, 'BIP')}${rankBadge('net_income_per_taxpayer', bfs, 'Einkommen')}${rankBadge('pop_change_pct', bfs, 'Wachstum', 'schnellstes Wachstum')}</div>
+  </header>`;
+  const tabs = [['citizens', '👥', 'Bürger'], ['districts', '🏙', 'Bezirke'], ['economy', '💰', 'Wirtschaft'], ['politics', '🗳', 'Politik'], ['buildings', '🏛', 'Gebäude'], ['compare', '⚖', 'Vergleich']];
+  // ---- citizens
+  const jobs = m.jobs || 0;
+  const cit = (m.cit || []).map((sh, k) => ({ ...cdef[k], share: sh })).filter(c => c.name);
+  const wf = cit.length ? figRow('Arbeitswelt', 'Arbeitsplätze nach Branche', cit.map(c => ({ label: c.icon + ' ' + c.name, short: c.name, share: c.share, nat: c.nat, color: c.color })), 20, `Jede Figur ≈ ${fmt(jobs / 20)} Arbeitsplätze · ${fmt(jobs)} insgesamt (STATENT 2024)`) : '';
+  const a019 = (m.age_0_19_pct_2025 || 0) / 100, a65 = (m.age_65p_pct_2025 || 0) / 100;
+  const n019 = (nat('age_0_19_pct_2025') || 0) / 100, n65 = (nat('age_65p_pct_2025') || 0) / 100;
+  const gen = m.age_0_19_pct_2025 != null ? figRow('Generationen', 'nach Alter', [{ label: 'Kinder und Jugendliche (0–19)', short: '0–19', share: a019, nat: n019, color: '#7cc4e8' }, { label: 'Erwerbsalter (20–64)', short: '20–64', share: Math.max(0, 1 - a019 - a65), nat: Math.max(0, 1 - n019 - n65), color: '#c08a4a' }, { label: 'Senioren (65+)', short: '65+', share: a65, nat: n65, color: '#a8a4b8' }], 10, `Jede Figur ≈ ${fmt(m.pop / 10)} Einwohner · STATPOP 2025`) : '';
+  const ba = (m.born_abroad_pct ?? m.foreign_pct_2025);
+  const orig = ba != null ? figRow('Herkunft', 'Geburtsort der Einwohner', [{ label: 'In der Schweiz geboren', short: 'Schweiz', share: 1 - ba / 100, nat: 1 - (nat('born_abroad_pct') || 0) / 100, color: '#c9a45c' }, { label: 'Im Ausland geboren', short: 'Ausland', share: ba / 100, nat: (nat('born_abroad_pct') || 0) / 100, color: '#c45a7a' }], 10, `Jede Figur ≈ ${fmt(m.pop / 10)} Einwohner · STATPOP 2025`) : '';
+  const chips = [['foreign_pct_2025', 'Ausländer'], ['single_households_pct', 'Einpersonenhaushalte'], ['tertiary_pct_district', 'Tertiärabschluss (Bez.)']].filter(([k]) => m[k] != null)
+    .map(([k, l]) => `<div class="cv-cz-chip"><b>${fmt(m[k], '%')}</b><span>${l}</span>${nat(k) != null ? `<small>CH ${fmt(nat(k), '%')}</small>` : ''}</div>`).join('');
+  const standout = cit.filter(c => c.nat > 0.005).map(c => ({ ...c, lq: c.share / c.nat })).sort((a, b) => b.lq - a.lq)[0];
+  const great = standout && standout.lq >= 1.4 ? `<div class="cv-great" style="--fc:${standout.color}"><span class="cv-great-fig">${PERSON(standout.color)}</span><div><small>Herausragende Bürger</small><b>${standout.icon} ${esc(standout.name)}</b><span>${fmt(standout.share * 100, '%')} der Arbeitsplätze hier, ${fmt(standout.nat * 100, '%')} landesweit: das ${standout.lq.toFixed(1)}-Fache.</span></div></div>` : '';
+  const popStats = [['pop_density', 'Bevölkerungsdichte', '/km²'], ['birth_rate_permille', 'Geburtenrate', '‰'], ['social_assistance_rate_pct', 'Sozialhilfequote', '%'], ['jobs_per_resident', 'Arbeitsplätze pro Einwohner', '']]
+    .filter(([k]) => m[k] != null).map(([k, l, u]) => meter(l, m[k], nat(k), u)).join('');
+  const secCit = `<div class="cv-cz-top">${chips}</div>${great}<div class="cv-cz">${wf}${gen}${orig}</div><div class="cv-stats">${popStats}</div>
+    <p class="cv-note">Figuren nach dem Verfahren der grössten Reste gerundet, damit jede Zeile aufgeht. ▲▼ = mindestens 1.5× bzw. höchstens 0.67× des Schweizer Anteils. Darüberfahren zeigt den genauen Anteil.</p>`;
+  // ---- districts
+  const LVL = { 'Legendär': 'hi', 'Bedeutend': 'mid', 'Beachtlich': 'lo' };
+  const dists = (m.districts || []).map(d => `<div class="cv-dc"><div class="cv-dc-h"><span class="cv-dc-hex">${d.icon}</span><div class="cv-dc-t"><b>${esc(d.name)}</b><small>${esc(d.level || '')}</small></div>${d.lq ? `<span class="cv-lq ${LVL[d.level] || 'mid'}" title="Standortquotient: Anteil der Arbeitsplätze in dieser Branche im Vergleich zum Schweizer Anteil">×${d.lq.toFixed(1)}</span>` : ''}</div>
+    <div class="cv-dc-f">${d.jobs ? `<div><span>Arbeitsplätze</span><b>${fmt(d.jobs)}</b><small>${jobs ? fmt(100 * d.jobs / jobs, '%') + ' der Gemeinde' : ''}</small></div>` : ''}${d.lq ? `<div><span>Über der Norm</span><b>${fmt(Math.max(0, d.jobs - d.jobs / d.lq))}</b><small>Arbeitsplätze</small></div>` : ''}</div>
+    <p class="cv-dc-sub">${esc(d.why)}</p></div>`).join('');
+  const secDist = `<p class="cv-lead">${top ? `<b class="cv-type-l">${top.icon} ${esc(top.name)}</b> · ` : ''}${fmt(jobs)} Arbeitsplätze in ${esc(m.name)} (STATENT 2024).</p>
+    <div class="cv-dcs">${dists || '<p class="cv-lead">Kein spezialisierter Bezirk: Die Arbeitsplätze entsprechen dem Schweizer Mix oder sind zu wenige für eine Aussage.</p>'}</div>
+    <details class="cv-more"><summary>Wie Bezirke entstehen</summary><p>${esc((S.meta.rules || []).find(r => /Bezirk/.test(r.title))?.text || '')}</p></details>`;
+  // ---- economy
+  const yl = ['food', 'prod', 'gold', 'sci', 'cult', 'faith'], yn = { food: 'Nahrung', prod: 'Produktion', gold: 'Gold', sci: 'Wissenschaft', cult: 'Kultur', faith: 'Glaube' };
+  const yields = yl.map(k => { const R = S.rankOf['y_' + k], r = R?.map.get(bfs); return `<div class="cv-yield" style="--yc:${YCOL[k]}" title="${esc(S.meta.yield_desc?.[k] || '')}"><div class="ico">${ICON[k]}</div><div class="val">${y[k] ?? 0}</div><div class="lbl">${yn[k]}</div>${r ? `<div class="rk">#${r} <small>von ${R.n}</small></div>` : ''}</div>`; }).join('');
+  const econ = [['net_income_per_taxpayer', 'Reineinkommen pro Steuerpflichtigen', 'CHF', true, '💵'], ['millionaire_share_pct', 'Einkommensmillionäre', '%', true, '💎'], ['fed_tax_per_capita', 'Direkte Bundessteuer pro Kopf', 'CHF', true, '🏛'], ['vacancy_rate_pct', 'Leerwohnungsziffer', '%', undefined, '🏠'], ['unemployment_canton_pct', 'Arbeitslosigkeit (Kanton)', '%', false, '📉']]
+    .filter(([k]) => m[k] != null).map(([k, l, u, g, i]) => meter(l, m[k], nat(k), u, { goodHigh: g, icon: i })).join('');
+  const kv = (keys) => keys.filter(k => m[k] != null).map(k => `<div>${esc(F(k).label || k)}</div><div>${fmt(m[k], F(k).unit)}</div>`).join('');
+  const tour = kv(['hotel_overnight_stays', 'hotel_beds', 'hotel_bed_occupancy_pct']), agri = kv(['farms', 'agri_area_ha', 'cattle', 'pigs', 'sheep', 'goats', 'organic_share_pct']), energy = kv(['power_total_kw', 'power_hydro_kw', 'power_solar_kw', 'power_n_solar']), traffic = kv(['rail_pax_daily', 'pt_stops']);
+  const secEco = `<div class="cv-gdp"><div><span class="lbl">BIP (geschätzt)</span><b>${m.gdp_mchf ? fmt(m.gdp_mchf * 1e6) : '—'}</b><small>${S.rankOf.gdp_mchf.map.get(bfs) ? '#' + S.rankOf.gdp_mchf.map.get(bfs) + ' von ' + S.rankOf.gdp_mchf.n : ''}</small></div>
+      <div><span class="lbl">BIP pro Kopf</span><b>${m.gdp_per_capita ? fmt(m.gdp_per_capita) : '—'}</b><small class="${(m.gdp_per_capita || 0) > (nat('gdp_per_capita') || 0) ? 'good' : ''}">CH ${fmt(nat('gdp_per_capita'))}</small></div>
+      <div><span class="lbl">Anteil am Schweizer BIP</span><b>${m.gdp_mchf ? fmt(100 * m.gdp_mchf / natGdp, '%', 2) : '—'}</b><small>${fmt(100 * m.pop / natPopTot, '%', 2)} der Einwohner</small></div></div>
+    <h4 class="cv-h4">Erträge <span class="muted">Rang unter den Gemeinden</span></h4><div class="cv-yields">${yields}</div>
+    <h4 class="cv-h4">Einkommen & Arbeit</h4><div class="cv-stats">${econ}</div>
+    ${tour || agri || energy || traffic ? `<div class="cv-kvs">${tour ? `<div class="cv-card"><div class="cv-card-h">🏨 Tourismus</div><div class="kv">${tour}</div></div>` : ''}${agri ? `<div class="cv-card"><div class="cv-card-h">🐄 Landwirtschaft</div><div class="kv">${agri}</div></div>` : ''}${energy ? `<div class="cv-card"><div class="cv-card-h">⚡ Energie</div><div class="kv">${energy}</div></div>` : ''}${traffic ? `<div class="cv-card"><div class="cv-card-h">🚆 Verkehr</div><div class="kv">${traffic}</div></div>` : ''}</div>` : ''}
+    <p class="cv-note">BIP pro Gemeinde wird nicht publiziert: hier das kantonale BIP 2024, nach Vollzeitäquivalenten verteilt. Einkommen: ESTV 2023. Erträge: ${esc(S.meta.yield_rule || '')}</p>`;
+  // ---- politics
+  const parties = (S.meta.parties || []).filter(p => m[p.key] != null);
+  const pmax = Math.max(40, ...parties.map(p => Math.max(m[p.key], p.nat || 0))) * 1.1;
+  const pol = parties.map(p => `<div class="cv-ind"><span class="cv-ind-ic" style="--bg:${p.color}"></span><span class="cv-ind-n">${esc(p.name)}</span><span class="cv-ind-v">${fmt(m[p.key], '%')} <small>CH ${fmt(p.nat, '%')}</small></span><div class="cv-bar"><i style="width:${100 * m[p.key] / pmax}%;background:${p.color}"></i><b style="left:${100 * (p.nat || 0) / pmax}%" title="Schweiz"></b></div></div>`).join('');
+  const votes = (S.meta.votes || []).filter(v => m[v.key] != null).map(v => `<div class="cv-ind"><span class="cv-ind-ic" style="--bg:${m[v.key] >= 50 ? '#3f8f4a' : '#a83a2c'}">${m[v.key] >= 50 ? '✓' : '✗'}</span><span class="cv-ind-n" title="${esc(v.title)}">${esc(v.title)}</span><span class="cv-ind-v">${fmt(m[v.key], '%')} <small>CH ${fmt(v.nat, '%')}</small></span><div class="cv-bar"><i style="width:${m[v.key]}%;background:${m[v.key] >= 50 ? '#5fae6a' : '#c0503a'}"></i><b style="left:${v.nat}%" title="Schweiz"></b><b class="half" style="left:50%"></b></div></div>`).join('');
+  const secPol = `${m.nr23_turnout != null ? meter('Stimmbeteiligung Nationalrat 2023', m.nr23_turnout, nat('nr23_turnout'), '%', { icon: '🗳', max: 100 }) : ''}
+    <h4 class="cv-h4">Nationalrat 2023 <span class="muted">Strich = Schweiz</span></h4><div class="cv-inds">${pol || '<p class="cv-lead">Keine Wahldaten.</p>'}</div>
+    <h4 class="cv-h4">Volksabstimmungen <span class="muted">Ja-Anteil</span></h4><div class="cv-inds">${votes}</div>
+    <p class="cv-note">Bundeskanzlei / BFS voteinfo OGD. Grün = angenommen in ${esc(m.name)}.</p>`;
+  // ---- buildings & wonders
+  const blds = (m.buildings || []).map(b => `<div class="cv-bld"><span class="cv-med">${b.icon}</span><div class="cv-bld-t"><span class="cv-bld-n">${esc(b.name)}</span><small>${esc(b.why)}</small></div></div>`).join('');
+  const wonders = S.wonders.filter(w => w.bfs_nr === bfs).map(w => `<button class="cv-site" data-w="${esc(w.name)}"><span class="cv-med wonder">${w.icon}</span><span class="cv-site-t"><b>${esc(w.name)}</b><small>${esc(w.rule)}</small></span><span class="cv-site-v">›</span></button>`).join('');
+  const culture = kv(['kgs_a', 'kgs_b', 'kgs_faith', 'kgs_castles', 'kgs_museums', 'students']);
+  const secBld = `${wonders ? `<h4 class="cv-h4">Weltwunder</h4><div class="cv-sites">${wonders}</div>` : ''}
+    <h4 class="cv-h4">Gebäude <span class="muted">reale Institutionen</span></h4><div class="cv-blds">${blds || '<p class="cv-lead">Keine besonderen Gebäude.</p>'}</div>
+    ${culture ? `<h4 class="cv-h4">Kultur & Bildung</h4><div class="cv-card"><div class="kv">${culture}</div></div>` : ''}`;
+  // ---- compare
+  const peers = S.munis.filter(x => x.bfs_nr !== bfs && x.pop > 0).sort((a, b) => Math.abs(Math.log(a.pop / m.pop)) - Math.abs(Math.log(b.pop / m.pop))).slice(0, 5);
+  const rows = [m, ...peers];
+  const cols = [['pop', 'Einwohner', ''], ['gdp_per_capita', 'BIP/Kopf', ''], ['net_income_per_taxpayer', 'Einkommen', ''], ['pop_change_pct', 'Wachstum', '%']];
+  const mx = Object.fromEntries(cols.map(([k]) => [k, Math.max(...rows.map(r => Math.abs(r[k] || 0)), 1e-9)]));
+  const cmp = `<div class="cv-cmp"><div class="cv-cmp-r cv-cmp-h"><span>Gemeinde</span>${cols.map(c => `<span>${c[1]}</span>`).join('')}</div>
+    ${rows.map((r, j) => `<div class="cv-cmp-r${j ? '' : ' me'}"><span>${j ? `<button class="cv-cmp-n" data-peer="${r.bfs_nr}">${esc(r.name)}</button>` : `<b class="cv-cmp-n">${esc(r.name)}</b>`}<small>${r.canton}</small></span>
+      ${cols.map(([k, , u]) => `<span><em>${r[k] != null ? fmt(r[k], u) : '—'}</em><div class="cv-bar"><i style="width:${100 * Math.abs(r[k] || 0) / mx[k]}%;background:${j ? '#8fa6bd' : '#ecd08e'}"></i></div></span>`).join('')}</div>`).join('')}</div>`;
+  const secCmp = `<p class="cv-lead">Die 5 Gemeinden mit der ähnlichsten Einwohnerzahl. Anklicken zum Öffnen.</p>${cmp}`;
+  const secs = { citizens: secCit, districts: secDist, economy: secEco, politics: secPol, buildings: secBld, compare: secCmp };
+  const cur = tab || S.cvTab || 'citizens';
+  const dock = $('#city-dock');
+  dock.style.setProperty('--sc', civ.color);
+  dock.innerHTML = head + `<nav class="cv-tabs">${tabs.map(([k, i, l]) => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}"><span>${i}</span><span>${l}</span></button>`).join('')}</nav>
+    ${Object.entries(secs).map(([k, h]) => `<section class="cv-sec${k === cur ? '' : ' hidden'}" data-sec="${k}"><h3>${tabs.find(t => t[0] === k)[1]} ${tabs.find(t => t[0] === k)[2]}</h3>${h}</section>`).join('')}
+    <div class="cv-foot">Quellen: BFS STATPOP 2025, STATENT 2024, Regionalporträts; ESTV 2023; BFS voteinfo; BABS KGS; BFE. Ränge unter allen ${S.munis.length.toLocaleString('de-CH')} Gemeinden. <a href="#" data-help>Alle Quellen ›</a></div>`;
+  dock.classList.remove('hidden'); document.body.classList.add('cv-open'); dock.scrollTop = 0;
+  $$('.cv-tabs button', dock).forEach(b => b.onclick = () => { S.cvTab = b.dataset.tab; $$('.cv-tabs button', dock).forEach(x => x.classList.toggle('on', x === b)); $$('.cv-sec', dock).forEach(s => s.classList.toggle('hidden', s.dataset.sec !== b.dataset.tab)); dock.scrollTop = 0; });
+  $('.cv-close', dock).onclick = closeCity;
+  $$('[data-w]', dock).forEach(el => el.onclick = () => openWonder(S.wonders.find(w => w.name === el.dataset.w)));
+  $$('[data-peer]', dock).forEach(el => el.onclick = () => { const p = S.muniBy.get(+el.dataset.peer); flyTo(p.E, p.N, Math.max(S.cam.scale, 0.01)); openCity(p.bfs_nr); });
+  $$('[data-civ]', dock).forEach(el => el.onclick = () => { closeCity(); openCivs(); });
+  $('[data-help]', dock).onclick = e => { e.preventDefault(); openHelp(); };
+  const url = new URL(location); url.searchParams.set('city', bfs); history.replaceState(null, '', url);
+}
+function closeCity() {
+  $('#city-dock').classList.add('hidden'); document.body.classList.remove('cv-open'); S.selMuni = null; draw();
+  const url = new URL(location); url.searchParams.delete('city'); history.replaceState(null, '', url);
 }
 
 function openWonder(w) {
@@ -1031,12 +1227,22 @@ function frame(now) {
   }
   if (S.hex) {
     if (A.on) stepAnim(dt);
-    if (S.dirty) { S.dirty = false; renderStatic(); }
+    // While the camera moves, reuse the last full render (shifted and scaled); redraw in full once it settles.
+    const c = S.cam, rc = S.rc, key = c.E + ',' + c.N + ',' + c.scale;
+    if (key !== S.camKey) { S.camKey = key; S.lastMove = now; S.miniDirty = true; }
+    const camOff = !rc || rc.E !== c.E || rc.N !== c.N || rc.scale !== c.scale;
+    let tf = null;
+    if (S.dirty || camOff) {
+      if (!rc || now - S.lastMove > 120 || (S.dirty && !camOff)) { S.dirty = false; renderStatic(); S.rc = { E: c.E, N: c.N, scale: c.scale }; }
+      else { const f = c.scale / rc.scale; tf = [f, S.W / 2 * (1 - f) + (rc.E - c.E) * c.scale, S.H / 2 * (1 - f) + (c.N - rc.N) * c.scale]; }
+    }
+    S.rad = S.meta.R * c.scale + 0.5;
     mainCtx.clearRect(0, 0, S.W, S.H);
-    mainCtx.drawImage(baseCv, 0, 0, S.W, S.H);
+    if (tf) { mainCtx.fillStyle = '#0f2236'; mainCtx.fillRect(0, 0, S.W, S.H); mainCtx.drawImage(baseCv, tf[1], tf[2], S.W * tf[0], S.H * tf[0]); }
+    else mainCtx.drawImage(baseCv, 0, 0, S.W, S.H);
     drawAnim();
-    mainCtx.drawImage(topCv, 0, 0, S.W, S.H);
-    ctx = mainCtx; drawHover(S.rad || 5); drawSelPulse();
+    if (tf) mainCtx.drawImage(topCv, tf[1], tf[2], S.W * tf[0], S.H * tf[0]); else mainCtx.drawImage(topCv, 0, 0, S.W, S.H);
+    ctx = mainCtx; drawHover(S.rad || 5); drawSelPulse(); drawMinimap();
     updateClock();
   }
   requestAnimationFrame(frame);
@@ -1055,6 +1261,45 @@ function buildClock() {
   $('#ck-play').onclick = () => { A.on = !A.on; $('#ck-play').textContent = A.on ? '⏸' : '▶'; $('#ck-play').title = A.on ? 'Animation anhalten' : 'Animation fortsetzen'; };
   $('#ck-slider').oninput = e => { A.hour = +e.target.value; clockShown = ''; };
   $('#ck-speed').onchange = e => { A.speed = +e.target.value; };
+}
+
+// ---------- minimap and dock ----------
+const mini = { cv: null, base: null };
+function buildMinimap() {
+  const c = $('#minimap'); if (!c) return; const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, Hh = c.clientHeight; c.width = W * dpr; c.height = Hh * dpr;
+  let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+  for (let i = 0; i < S.N; i++) { e0 = Math.min(e0, S.cx[i]); e1 = Math.max(e1, S.cx[i]); n0 = Math.min(n0, S.cy[i]); n1 = Math.max(n1, S.cy[i]); }
+  const pad = 8, sc = Math.min((W - 2 * pad) / (e1 - e0), (Hh - 2 * pad) / (n1 - n0));
+  mini.t = { sc, ox: W / 2 - (e0 + e1) / 2 * sc, oy: Hh / 2 + (n0 + n1) / 2 * sc, W, H: Hh, dpr };
+  const b = document.createElement('canvas'); b.width = c.width; b.height = c.height; const g = b.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = g.createRadialGradient(W / 2, Hh / 2, 10, W / 2, Hh / 2, W * 0.7); bg.addColorStop(0, '#1a3a5a'); bg.addColorStop(1, '#0b1a2b'); g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+  const r = S.meta.R * sc + 0.35;
+  for (let i = 0; i < S.N; i++) { const x = S.cx[i] * sc + mini.t.ox, y = mini.t.oy - S.cy[i] * sc; g.fillStyle = terrainColor(i, true); g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 180 * (30 + 60 * k); g.lineTo(x + r * Math.cos(a), y - r * Math.sin(a)); } g.fill(); }
+  mini.base = b; mini.cv = c; mini.ctx = c.getContext('2d');
+  const go = e => { const rc = c.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; S.cam.E = (x - mini.t.ox) / mini.t.sc; S.cam.N = (mini.t.oy - y) / mini.t.sc; S.zoomTo = null; S.inertia = null; draw(); };
+  if (!mini.bound) { mini.bound = true; let down = false; c.onmousedown = e => { down = true; go(e); }; window.addEventListener('mousemove', e => { if (down) go(e); }); window.addEventListener('mouseup', () => down = false); }
+  S.miniDirty = true;
+}
+function drawMinimap() {
+  if (!mini.cv || !S.miniDirty) return; S.miniDirty = false;
+  const g = mini.ctx, t = mini.t; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mini.base, 0, 0); g.setTransform(t.dpr, 0, 0, t.dpr, 0, 0);
+  const [e0, n1] = s2w(0, 0), [e1, n0] = s2w(S.W, S.H);
+  const x0 = e0 * t.sc + t.ox, x1 = e1 * t.sc + t.ox, y0 = t.oy - n1 * t.sc, y1 = t.oy - n0 * t.sc;
+  const cx0 = Math.max(1, x0), cy0 = Math.max(1, y0), cx1 = Math.min(t.W - 1, x1), cy1 = Math.min(t.H - 1, y1);
+  if (cx1 - cx0 < t.W - 4 || cy1 - cy0 < t.H - 4) { g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0); g.strokeStyle = '#f4e4b0'; g.lineWidth = 1.5; g.strokeRect(cx0, cy0, cx1 - cx0, cy1 - cy0); }
+}
+const QUICK = [['terrain', '⛰', 'Gelände'], ['pop_density', '👥', 'Bevölkerung'], ['income', '💵', 'Einkommen'], ['degrees', '🎓', 'Bildung'], ['lang', '🗣', 'Sprache']];
+function buildDock() {
+  const d = $('#dock');
+  d.innerHTML = `<button id="dk-res" class="dk-ic${S.tg.res ? ' on' : ''}" title="Ressourcen ein/aus">💎</button>
+    <button id="dk-map" class="dk-ic${$('#toggles').classList.contains('hidden') ? '' : ' on'}" title="Kartenebenen">🗺 <span class="dk-badge">${$$('#toggles input:checked').length}</span></button>
+    ${QUICK.filter(([k]) => S.allLenses.some(L => L.key === k)).map(([k, i, l]) => `<button class="dk-lens${k === S.lens ? ' on' : ''}" data-k="${k}" title="${l}">${i}${k === 'terrain' ? ' ' + l : ''}</button>`).join('')}
+    <button id="dk-lenses" class="${$('#lenses').classList.contains('hidden') ? '' : 'on'}" title="Alle ${S.allLenses.length} Ansichten">☰ Ansichten ▾</button>`;
+  $('#dk-res').onclick = () => { const el = $('#tg-res'); el.checked = !el.checked; el.onchange(); };
+  $('#dk-map').onclick = () => { $('#toggles').classList.toggle('hidden'); buildDock(); };
+  $('#dk-lenses').onclick = () => { $('#lenses').classList.toggle('hidden'); buildDock(); };
+  $$('.dk-lens', d).forEach(b => b.onclick = () => setLens(b.dataset.k));
 }
 
 // ---------- guided tour ----------
@@ -1081,7 +1326,7 @@ async function boot() {
   try { await load(); } catch (e) { $('#loading').textContent = 'Daten konnten nicht geladen werden: ' + e.message; throw e; }
   buildLensUI(); buildSearch(); renderTop();
   initAnim(await getJSON('anim.json').catch(() => null)); buildClock();
-  for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; draw(); }; }
+  for (const el of $$('#toggles input')) { S.tg[el.id.slice(3)] = el.checked; el.onchange = () => { S.tg[el.id.slice(3)] = el.checked; draw(); if ($('#dock').innerHTML) buildDock(); }; }
   $('#btn-advisors').onclick = () => openAdvisors();
   $('#btn-explorer').onclick = () => openExplorer();
   $('#btn-civs').onclick = () => openCivs();
@@ -1093,7 +1338,8 @@ async function boot() {
   S.cam.scale = Math.min(S.W / 370000, S.H / 235000) * 0.95; S.cam.E = 2660000; S.cam.N = 1185000;
   const p = new URLSearchParams(location.search);
   setLens(S.allLenses.some(L => L.key === p.get('lens')) ? p.get('lens') : 'terrain');
-  resize();
+  resize(); buildMinimap(); buildDock();
+  window.addEventListener('resize', () => buildMinimap());
   requestAnimationFrame(frame);
   $('#loading').remove();
   if (p.get('city')) openCity(+p.get('city'));
